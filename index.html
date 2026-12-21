@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Doppler Effect – Canvas Classes</title>
+<style>
+:root{--ink:#17181b;--mut:#5d6068;--line:#dcdad4;--bg:#e8e7e3;--paper:#fbfaf7;--card:#fff;--red:#ff3b30;--redd:#d92a20;--blue:#2f6fe0;--green:#1f8a5b;--amber:#e3a21a;
+ --dev:#1d1e21;--dev2:#26272b;--lcd:#0d0e10;--lcdt:#e9eef2;--mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+var{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-style:italic;font-size:1.06em}
+sub,sup{font-size:.72em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+/* cover */
+.mast{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 70% 0%,#e9f1ff 0%,#cfe0fb 38%,#a9c6f5 70%,#86aef0 100%);color:var(--ink);padding:54px 0 120px}
+.mast .kick{font:600 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#3a5fa8;display:flex;align-items:center;gap:10px}
+.mast .kick:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(255,59,48,.18)}
+.mast h1{font-size:68px;line-height:1.02;margin:18px 0 8px;font-weight:700;letter-spacing:-.03em;color:#0f1a33}
+.mast h1 b{color:#2f6fe0;font-weight:300}
+.mast p{max-width:720px;color:#23314f;font-size:19px;margin:14px 0 0;position:relative;z-index:2}
+.bars{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;align-items:flex-end;gap:5px;padding:0 20px;opacity:.95}
+.bars i{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.15))}
+/* transport bar */
+.map{position:sticky;top:10px;z-index:20;margin:-34px auto 0;max-width:1144px;background:linear-gradient(#2a2b2f,#1b1c1f);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08)}
+.map ol{list-style:none;margin:0;padding:8px 10px;display:flex;align-items:center;gap:6px;overflow-x:auto}
+.map li{flex:1;min-width:70px}
+.map a{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:#a9adb5;font:600 11.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:9px 6px;border-radius:11px;transition:.15s}
+.map a span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#111214;color:#d6d9de;font-size:11px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.06)}
+.map a:hover{color:#fff;background:#2f3035}
+.map a.on{color:#fff;background:#34353a}.map a.on span{background:var(--red);color:#fff;box-shadow:0 0 10px rgba(255,59,48,.7)}
+/* index board */
+.board{margin:40px 0 10px;background:var(--paper);border-radius:20px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)}
+.board table{width:100%;border-collapse:collapse;font-size:15.5px}
+.board th{background:#1d1e21;color:#9ea3ab;text-align:left;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:13px 16px}
+.board td{padding:11px 16px;border-top:1px solid var(--line);vertical-align:middle}
+.board td:first-child{font:700 16px/1 var(--mono);color:var(--redd);width:64px}
+.board a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1.5px solid #c9d6ef}
+.board a:hover{border-color:var(--blue)}
+.board tr:hover td{background:#f2f1ec}
+.conv{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin:22px 0 0}
+.panel{background:var(--paper);border-radius:20px;padding:20px 24px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.panel h3{margin:0 0 8px;font:600 11.5px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+/* case = instrument */
+.case{margin:72px 0 0;scroll-margin-top:90px}
+.chead{display:flex;align-items:center;gap:18px;background:linear-gradient(#2b2c30,#202124);color:#fff;border-radius:30px 30px 0 0;padding:18px 26px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+.chead .no{font:700 13px/1 var(--mono);letter-spacing:.12em;color:#fff;background:#111214;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+.chead .no:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 8px rgba(255,59,48,.8)}
+.chead .tt small{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#8d929b}
+.chead .tt h2{margin:3px 0 0;font-size:26px;line-height:1.15;font-weight:650;letter-spacing:-.01em}
+.cbody{background:var(--paper);border-radius:0 0 30px 30px;padding:0 0 30px;box-shadow:0 18px 40px rgba(0,0,0,.10)}
+.cbody>*:not(.scene){margin-left:30px;margin-right:30px}
+.scene{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:stretch;background:linear-gradient(#202124,#17181a);padding:8px 22px 26px;margin:0 0 6px;border-radius:0 0 30px 30px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.05)}
+.stage{background:#0b0c0d;border-radius:18px;padding:10px;box-shadow:inset 0 2px 10px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06)}
+.stage canvas{display:block;width:100%;height:auto;border-radius:11px;background:#121316}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;padding:12px 6px 2px;font:500 12.5px/1.3 var(--mono);color:#aeb3bb;align-items:center}
+.ctrl span{color:#7f848c!important}
+.ctrl var{font-family:var(--mono);font-style:normal;color:#e6e8eb}
+.ctrl label{display:flex;align-items:center;gap:10px;background:#1b1c1f;border-radius:12px;padding:7px 12px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.05)}
+.ctrl output{font:600 13px var(--mono);color:#fff;background:#060607;border-radius:6px;padding:3px 7px;min-width:62px;text-align:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:6px;border-radius:3px;background:linear-gradient(90deg,#3a3b40,#56585e);box-shadow:inset 0 1px 2px rgba(0,0,0,.8);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:26px;border-radius:5px;background:linear-gradient(#f4f4f4,#a9abb0);box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 -2px 0 rgba(0,0,0,.25);cursor:grab}
+input[type=range]::-moz-range-thumb{width:16px;height:26px;border-radius:5px;background:linear-gradient(#f4f4f4,#a9abb0);border:0}
+button{font:600 13px/1 var(--mono);letter-spacing:.04em;border:0;border-radius:12px;background:linear-gradient(#ffffff,#e9e8e4);color:var(--ink);padding:10px 14px;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 2px 0 #c8c6c0,0 3px 8px rgba(0,0,0,.08);transition:.1s}
+button:hover{background:linear-gradient(#fff,#f3f2ee)}button:active{transform:translateY(2px);box-shadow:0 0 0 #c8c6c0}
+.scene button,.ctrl button{background:linear-gradient(#3a3b40,#26272b);color:#eef0f2;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #0b0b0c,0 4px 10px rgba(0,0,0,.5);text-transform:uppercase;font-size:11.5px}
+.scene button:hover{background:linear-gradient(#45464c,#2d2e32)}
+button.hear{display:inline-flex;align-items:center;gap:8px}
+button.hear:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 6px rgba(255,59,48,.9)}
+.panel button.hear{background:linear-gradient(#2b2c30,#1d1e21);color:#fff;box-shadow:0 3px 0 #000,0 4px 10px rgba(0,0,0,.25)}
+.read{font-size:16px;line-height:1.6;background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 20px;box-shadow:inset 0 1px 0 #fff}
+.read p{margin:0 0 10px}
+.read .live{position:relative;background:linear-gradient(160deg,#1b2a33,#0e171d);color:var(--lcdt);border-radius:12px;padding:30px 14px 12px;margin:12px 0;font:500 14px/1.55 var(--mono);font-variant-numeric:tabular-nums;box-shadow:inset 0 2px 8px rgba(0,0,0,.7),0 0 0 3px #0b0c0d}
+.read .live:before{content:"● LIVE";position:absolute;top:9px;left:14px;font:700 10px/1 var(--mono);letter-spacing:.18em;color:var(--red)}
+.read .live b{color:#fff;font-weight:700;text-shadow:0 0 10px rgba(140,200,255,.45)}
+.read .live var{font-family:var(--mono);font-style:normal;color:#9fd0ff}
+.lab{font:700 11.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--redd);margin:34px 0 12px;display:flex;align-items:center;gap:10px}
+.lab:after{content:"";flex:1;height:1px;background:var(--line)}
+.lab em{font-style:normal;background:var(--ink);color:#fff;border-radius:6px;padding:3px 7px;letter-spacing:.06em}
+.theory{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:30px}
+ol.der{counter-reset:s;list-style:none;padding:0;margin:0}
+ol.der>li{counter-increment:s;position:relative;padding:8px 0 12px 50px;border-bottom:1px solid #ebe9e3}
+ol.der>li:last-child{border-bottom:0}
+ol.der>li:before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:8px;width:34px;height:26px;border-radius:7px;background:#1d1e21;color:#fff;display:grid;place-items:center;font:600 12px var(--mono)}
+.eq{display:block;text-align:center;margin:10px 0;font-size:18.5px}
+.res{display:block;text-align:center;margin:14px 0 4px;padding:12px;border-radius:14px;font-size:20px;background:#fff;box-shadow:0 0 0 2px var(--ink),0 6px 16px rgba(0,0,0,.06)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em}
+.fr>i{font-style:normal;padding:0 .25em;line-height:1.25}
+.fr>i:first-child{border-bottom:1.5px solid currentColor}
+.side{background:#fff6e0;border-radius:16px;padding:16px 18px;font-size:15.5px;align-self:start;box-shadow:inset 0 0 0 1px #f0dfb0}
+.side h4{margin:0 0 6px;font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#946a00}
+.check{background:#fff;border-radius:16px;padding:16px 20px;margin-top:22px;font-size:16px;box-shadow:inset 0 0 0 1.5px #d8d6cf}
+.check .opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.check .opts button.ok{background:var(--green);color:#fff;box-shadow:0 2px 0 #12603e}
+.check .opts button.no{background:#fff;color:var(--redd);text-decoration:line-through;box-shadow:inset 0 0 0 1.5px var(--redd)}
+.check .fb{margin-top:8px;font-size:15px;min-height:1em}
+.ex{margin-top:26px;background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 6px 18px rgba(0,0,0,.05),inset 0 0 0 1px #e6e4de}
+.ex h4{margin:0 0 6px;font:700 11.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
+details{margin-top:10px}
+summary{cursor:pointer;font:600 13px/1.4 var(--mono);color:var(--blue);letter-spacing:.03em}
+details>div{padding:10px 0 0 0}
+.ans{display:inline-block;background:var(--ink);color:#fff;padding:4px 11px;border-radius:8px;font-weight:700;margin-top:8px}
+/* problems inline */
+.cprobs{margin-top:8px}
+.pnote{font-size:14.5px;color:var(--mut);margin:-4px 0 14px}
+.prob{background:#fff;border-radius:16px;padding:18px 22px 16px 24px;margin:0 0 14px;font-size:16.5px;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.04),inset 0 0 0 1px #e6e4de}
+.prob:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;background:#8c939c}
+.prob.lv2:before{background:var(--blue)}.prob.lv3:before{background:var(--red)}
+.prob .ph{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:8px;font-size:13px;color:var(--mut)}
+.prob .ph b{font:700 15px var(--mono);color:var(--ink);margin-right:4px}
+.tag{border-radius:6px;padding:3px 8px;font:600 10.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:#f0efea;color:#4a4e55}
+.tag.adv{background:#ffe9e7;color:var(--redd)}
+.prob .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.prob input[type=text]{font:600 15px var(--mono);width:140px;padding:9px 11px;border:0;border-radius:10px;background:#f3f2ee;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+.prob .opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin-top:10px}
+.prob .opt label{cursor:pointer;padding:6px 10px;border-radius:9px}
+.prob .opt label:hover{background:#f5f4f0}
+.prob .ck{background:linear-gradient(#2b2c30,#1d1e21);color:#fff;box-shadow:0 3px 0 #000}
+.prob .fb{font-weight:700;font-size:14.5px}
+.fb.good{color:var(--green)}.fb.bad{color:var(--redd)}
+.sheet{margin:80px 0 0;scroll-margin-top:90px}
+.sheet .chead{border-radius:30px 30px 0 0}
+.sheet table{width:100%;border-collapse:collapse;background:var(--paper);font-size:15.5px;border-radius:0 0 30px 30px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.10)}
+.sheet td,.sheet th{border-bottom:1px solid var(--line);padding:11px 16px;text-align:left;vertical-align:middle}
+.sheet th{background:#1d1e21;color:#9ea3ab;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.sheet td:last-child{font:700 14px var(--mono);color:var(--redd)}
+footer{margin:60px 0 0;padding:26px 0 40px;border-top:1px solid #cfcdc6;font-size:13px;color:var(--mut)}
+
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0;margin:26px 30px 0;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.07),inset 0 0 0 1px #e6e4de}
+.field img{width:100%;height:100%;min-height:260px;max-height:360px;object-fit:cover;display:block}
+.field figcaption{padding:20px 24px;font-size:16px}
+.field .fl{font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--redd);display:flex;align-items:center;gap:8px}
+.field .fl:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
+.field h4{margin:8px 0 6px;font-size:20px;line-height:1.25}
+.field p{margin:0 0 12px}
+.recall{display:inline-block;font:600 13px/1.4 var(--mono);color:#fff;background:#1d1e21;border-radius:10px;padding:8px 12px;text-decoration:none}
+.recall var{font-family:var(--mono);font-style:normal;color:#9fd0ff}
+.recall:hover{background:#2f3035}
+.cred{display:block;margin-top:12px;font-size:11px;color:#8a8d93}.cred a{color:#8a8d93}
+.res{position:relative;scroll-margin-top:160px;transition:box-shadow .3s,background .3s}
+.res.flash{background:#fff4d6;box-shadow:0 0 0 3px var(--red),0 0 0 9px rgba(255,59,48,.15)}
+.res.flash:after{content:"this one";position:absolute;right:-118px;top:50%;transform:translateY(-50%);font:700 12px var(--mono);color:#fff;background:var(--red);border-radius:8px;padding:6px 9px;animation:nud .8s ease-in-out 3}
+@keyframes nud{50%{transform:translate(-8px,-50%)}}
+@media (max-width:900px){.field{grid-template-columns:1fr;margin:20px 18px 0}.res.flash:after{display:none}}
+@media (max-width:900px){.cbody>*:not(.scene){margin-left:18px;margin-right:18px}.map{top:0;border-radius:0}.scene,.theory,.conv{grid-template-columns:1fr}.mast h1{font-size:44px}}
+@media print{.map,.ctrl,button{display:none}details{display:block}details>div{display:block}}
+.nextc{margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:#f3f2ee;border-radius:16px;padding:14px 20px;font-size:15.5px}
+.nextc p{margin:0;flex:1;min-width:260px}.nextc a{font:600 13px/1 var(--mono);text-decoration:none;color:var(--ink);background:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 2px 0 #c8c6c0;white-space:nowrap}
+.nextc a.go{background:var(--ink);color:#fff;box-shadow:0 2px 0 #000}
+.start{display:inline-block;margin-top:18px;font:600 14px/1 var(--mono);text-decoration:none;color:#fff;background:var(--ink);border-radius:12px;padding:13px 18px;box-shadow:0 3px 0 #000}
+.boardh{font-size:22px;margin:40px 0 -26px}
+
+.tut{margin-top:26px}
+.tut .lab{text-transform:none;letter-spacing:.04em;font-size:13px}
+.tut .scene{border-radius:24px}
+.tut .read .tcount{font:600 12px/1 var(--mono);color:var(--mut);margin-bottom:8px}
+.tut .read .tsay{min-height:7.5em}
+.tut .tbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tut .tbtns button{text-transform:none;letter-spacing:.02em}
+.tut .tbtns button:disabled{opacity:.4;cursor:default}
+.tut .tfb{margin-top:10px;font-size:15px;font-weight:600}
+
+/* ===== redesign: device / audio-meter theme ===== */
+:root{--bg:#0e0f12;--paper:#f6f4ef;--line:#e2dfd7;--acc:#ff5a4e;--accs:rgba(255,90,78,.35);--disp:"Avenir Next","Avenir","Helvetica Neue",-apple-system,sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#1d2230 0%,transparent 60%),#0e0f12;font-family:var(--disp)}
+#c1{--acc:#4da3ff;--accs:rgba(77,163,255,.35)}#c2{--acc:#ff5a4e;--accs:rgba(255,90,78,.35)}#c3{--acc:#ffb020;--accs:rgba(255,176,32,.35)}
+#c4{--acc:#2fd3a0;--accs:rgba(47,211,160,.35)}#c5{--acc:#b07cff;--accs:rgba(176,124,255,.35)}#c6{--acc:#ff7ab6;--accs:rgba(255,122,182,.35)}
+#c7{--acc:#39d0ff;--accs:rgba(57,208,255,.35)}#c8{--acc:#c6f24e;--accs:rgba(198,242,78,.35)}#c9{--acc:#ff8a3d;--accs:rgba(255,138,61,.35)}
+/* cover */
+.mast{background:radial-gradient(70% 90% at 85% 10%,rgba(255,90,78,.22),transparent 60%),radial-gradient(60% 80% at 0% 100%,rgba(77,163,255,.16),transparent 60%),#0b0c0f;color:#f3f4f6;padding:84px 0 230px;border-bottom:1px solid #1e2027}
+.mast:before{content:"DOPPLER · LIVE BOOK 3";position:absolute;top:28px;left:50%;transform:translateX(-50%);width:min(1144px,calc(100% - 56px));font:600 11px/1 var(--mono);letter-spacing:.28em;color:#7c818c}
+.mast h1{font:800 112px/.92 var(--disp);letter-spacing:-.045em;color:#fff;margin:26px 0 22px;max-width:900px}
+.mast p{color:#b6bac4;font-size:19px;max-width:640px;line-height:1.6}
+.mast .start{background:var(--acc);color:#fff;border-radius:999px;padding:15px 26px;font:700 14px/1 var(--disp);box-shadow:0 10px 30px rgba(255,90,78,.45);margin-top:30px}
+.bars{height:190px;gap:4px;padding:0 40px 40px;align-items:center;opacity:1}
+.bars i{border-radius:4px;background:linear-gradient(180deg,#ff8a7f,#ff4b3e);box-shadow:0 0 14px rgba(255,75,62,.35)}
+.bars i:nth-child(n+61){background:#3a3c44;box-shadow:none}
+/* transport */
+.map{top:14px;margin-top:-40px;background:rgba(22,23,27,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px;border:1px solid #2a2c33;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.map ol{padding:10px 12px}
+.map a{flex-direction:column;gap:6px;font:600 11px/1 var(--disp);color:#8a8f99;padding:9px 4px;border-radius:16px;text-transform:none;letter-spacing:0}
+.map a span{width:30px;height:30px;border-radius:10px;background:#0b0c0e;font:700 13px var(--mono);color:#cfd3da}
+.map a:hover{background:#22242a}
+.map a.on{background:#25272e;color:#fff}.map a.on span{background:var(--acc);box-shadow:0 0 18px rgba(255,90,78,.7)}
+/* intro panels on dark */
+.conv{gap:22px;margin-top:44px}
+.panel{background:#16171b;color:#dfe2e7;border:1px solid #24262c;border-radius:26px;padding:26px 30px}
+.panel h3{font:700 24px/1.2 var(--disp);letter-spacing:-.02em;color:#fff;text-transform:none;margin:0 0 12px}
+.panel b{color:#fff}.panel .eq{background:#0b0c0e;border-radius:16px;padding:16px;color:#fff;font-size:20px;box-shadow:inset 0 1px 4px rgba(0,0,0,.8)}
+.panel span[style]{color:#8a8f99!important}
+.panel button.hear{background:#ff5a4e;color:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(255,90,78,.4)}
+.boardh{color:#fff;font:800 40px/1.1 var(--disp);letter-spacing:-.03em;margin:64px 0 -22px}
+.board{border-radius:26px;background:#16171b;border:1px solid #24262c;box-shadow:none}
+.board th{background:#0b0c0e;color:#7c818c}
+.board td{border-top:1px solid #24262c;color:#c9ccd3}
+.board td:first-child{color:#ff5a4e;font-size:20px}
+.board a{color:#fff;border-bottom-color:#3a3d46}.board tr:hover td{background:#1d1f24}
+.board+p{color:#7c818c!important}
+/* case header = device top */
+.case{margin-top:96px}
+.chead{background:linear-gradient(#1c1d22,#141519);border:1px solid #26282e;border-bottom:0;border-radius:34px 34px 0 0;padding:26px 30px 22px;gap:22px;position:relative;overflow:hidden}
+.chead:after{content:"";position:absolute;right:30px;top:50%;width:240px;height:40px;transform:translateY(-50%);opacity:.9;
+ background:repeating-linear-gradient(90deg,var(--acc) 0 3px,transparent 3px 8px);
+ -webkit-mask:radial-gradient(60% 100% at 70% 50%,#000 0 30%,rgba(0,0,0,.25) 31% 60%,transparent 61%);mask:radial-gradient(60% 100% at 70% 50%,#000 0 30%,rgba(0,0,0,.25) 31% 60%,transparent 61%)}
+.chead .no{font:800 30px/1 var(--disp);min-width:62px;height:62px;justify-content:center;border-radius:18px;background:var(--acc);color:#0b0c0e;box-shadow:0 10px 26px var(--accs)}
+.chead .no:before{display:none}
+.chead .tt h2{font:800 34px/1.08 var(--disp);letter-spacing:-.03em}
+.chead .tt small{font:600 11.5px/1.3 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-top:8px}
+.scene{background:#141519;border:1px solid #26282e;border-top:0;padding:10px 26px 30px;border-radius:0 0 34px 34px}
+.stage{border-radius:22px;background:#08090a}
+.ctrl label{border-radius:14px;background:#1c1d22}
+.ctrl output{color:var(--acc);font-size:15px}
+input[type=range]{background:linear-gradient(90deg,var(--acc),#3a3b40)}
+input[type=range]::-webkit-slider-thumb{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--accs),0 2px 6px rgba(0,0,0,.6)}
+.scene button,.ctrl button{border-radius:999px;background:#25272d;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.scene button:hover{background:#30323a}
+.read{background:#1c1d22;color:#d6d9df;border-radius:22px;padding:20px 22px;box-shadow:none}
+.read b{color:#fff}.read var{color:#e6e8ec}
+.read .live{background:#08090a;border-radius:18px;padding:40px 16px 16px;box-shadow:inset 0 0 0 1px #24262c;color:#aeb3bb}
+.read .live:before{content:"LIVE READOUT";color:var(--acc);letter-spacing:.22em;top:14px;left:16px}
+.read .live b{display:inline-block;margin:4px 2px 6px;padding:8px 14px;border-radius:14px;background:#1c1d22;color:#fff;font:600 28px/1.1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px #2c2e35;border-top:3px solid var(--acc);text-shadow:none}
+.read .live b var{color:#fff}
+/* body = paper */
+.cbody{background:var(--paper);border-radius:0 0 34px 34px;padding-bottom:40px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.lab{font:800 26px/1.2 var(--disp);letter-spacing:-.02em;text-transform:none;color:var(--ink);margin:44px 0 16px;display:flex}
+.lab:before{content:"";width:6px;height:26px;border-radius:3px;background:var(--acc);margin-right:2px}
+.lab:after{background:linear-gradient(90deg,var(--line),transparent)}
+.tut .lab{font-size:26px;letter-spacing:-.02em}
+.lab em{background:#111;color:#fff;font-size:12px}
+ol.der>li:before{background:#111;color:var(--acc);border-radius:9px}
+.res{border-radius:18px;background:#111216;color:#fff;box-shadow:0 0 0 1px #000,0 14px 30px rgba(0,0,0,.18);border-left:6px solid var(--acc)}
+.res var{color:#fff}
+.side{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.07);border-top:6px solid var(--acc)}
+.side h4{color:var(--ink)}
+.check{border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.ex{border-radius:24px;padding:24px 28px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.ex h4{font:800 22px/1.2 var(--disp);letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+summary{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
+.ans{background:var(--acc);color:#0b0c0e;border-radius:999px;padding:6px 14px}
+.prob{border-radius:20px}.prob:before{background:var(--acc)}
+.field{border-radius:26px;background:#fff}
+.field .fl{color:var(--ink)}.field .fl:before{background:var(--acc)}
+.recall{border-radius:999px}
+.nextc{background:#111216;color:#d6d9df;border-radius:22px;padding:18px 22px}
+.nextc a{border-radius:999px;box-shadow:none}.nextc a.go{background:var(--acc);color:#0b0c0e}
+.tut .read .tcount{color:var(--acc)}
+.sheet .chead .no{background:#fff}
+.sheet table{background:#16171b;color:#c9ccd3}.sheet td,.sheet th{border-bottom-color:#24262c}.sheet th{background:#0b0c0e}.sheet td:last-child{color:#ff8a7f}
+footer{color:#7c818c;border-top-color:#24262c}
+@media (max-width:900px){.mast h1{font-size:58px}.chead:after{display:none}}
+</style>
+</head>
+<body>
+
+<header class="mast"><div class="wrap">
+  <h1>The Doppler Effect</h1>
+  <p>Why does a siren sound higher as it comes towards you and lower once it has gone past? This page answers that, one situation at a time, from the simplest (you walk towards a fixed siren) to the hardest (a jet faster than sound). For each one you can move the picture yourself, follow the derivation step by step, read a worked example, and then try JEE Main and Advanced problems that check your answer.</p>
+  <a class="start" href="#idea">Start reading</a>
+</div><div class="bars" id="bars"></div></header>
+
+<nav class="map"><ol id="mapol"></ol></nav>
+
+<div class="wrap">
+
+<div class="conv" id="idea">
+  <div class="panel">
+    <h3>The one idea behind every case</h3>
+    <p style="margin:0">A source of frequency <var>f</var><sub>0</sub> in still air sends out one compression every <var>T</var> = 1/<var>f</var><sub>0</sub>. Each compression moves at <var>v</var> relative to the <b>air</b>, so they are spaced <var>λ</var><sub>0</sub> = <var>v</var>/<var>f</var><sub>0</sub>. The ear counts how many reach it per second:</p>
+    <span class="eq"><var>f</var>′ = <span class="fr"><i>speed of the compressions relative to the observer</i><i>spacing of the compressions in the air</i></span></span>
+    <p style="margin:0">A moving <b>observer</b> changes the numerator. A moving <b>source</b> changes the denominator. Every speed is measured relative to the air.</p>
+  </div>
+  <div class="panel">
+    <h3>Sign convention used throughout</h3>
+    <span class="eq"><var>f</var>′ = <var>f</var><sub>0</sub> <span class="fr"><i><var>v</var> ± <var>v</var><sub>o</sub></i><i><var>v</var> ∓ <var>v</var><sub>s</sub></i></span></span>
+    <p style="margin:0">Upper signs when that body moves <b>towards</b> the other, lower signs when it moves <b>away</b>. Equivalently, take source → observer as positive and use signed components: <var>f</var>′ = <var>f</var><sub>0</sub>(<var>v</var> − <var>v</var><sub>o</sub>)/(<var>v</var> − <var>v</var><sub>s</sub>).</p>
+    <p style="margin:8px 0 0"><button class="hear" id="audioToggle">Sound: off</button> <span style="font-size:13px;color:var(--mut)">Turn this on if you want to hear the change in pitch in Cases 2, 3, 5 and 7. You can also turn it on later.</span></p>
+  </div>
+</div>
+
+<h2 class="boardh">The nine cases, in the order you will meet them</h2>
+<section class="board" id="index">
+<table>
+<thead><tr><th>Case</th><th>Situation</th><th>What the motion changes</th><th>Result you will derive</th></tr></thead>
+<tbody id="boardBody"></tbody>
+</table>
+</section>
+<p style="margin:14px 0 0;font-size:15.5px;color:var(--mut)">Click any row to jump to it, or simply scroll on: the cases follow one another and each ends with a link to the next.</p>
+
+
+<!-- ============ CASE 1 ============ -->
+<section class="case" id="c1">
+<div class="chead"><div class="no">1</div><div class="tt"><h2>Running into the crests</h2><small>Source at rest, observer moving</small></div></div>
+<div class="cbody">
+<div class="scene">
+  <div class="stage"><canvas id="cv1" width="660" height="300"></canvas>
+    <div class="ctrl"><label>observer speed <var>v</var><sub>o</sub>/<var>v</var> <input type="range" id="r1" min="-0.6" max="0.6" step="0.05" value="0.4"><output id="o1"></output></label><span style="font-size:13px;color:var(--mut)">+ towards the source</span></div></div>
+  <div class="read">
+    <p>The loudspeaker on the left is fixed. Its crests (vertical lines) leave it at speed <var>v</var> and are spaced <var>λ</var><sub>0</sub>. The observer (blue) walks into them. Every crest that hits him flashes.</p>
+    <div class="live" id="live1"></div>
+    <p>Notice what does <b>not</b> change: the gap between crests. Only the rate at which he meets them changes.</p>
+  </div>
+</div>
+<h3 class="lab">Theory</h3>
+<div class="theory">
+<ol class="der">
+<li>The source is at rest in still air and emits <var>f</var><sub>0</sub>. The compressions travel at <var>v</var> and are spaced <span class="eq"><var>λ</var><sub>0</sub> = <var>vT</var> = <var>v</var>/<var>f</var><sub>0</sub>.</span></li>
+<li>The observer moves towards <var>S</var> with speed <var>v</var><sub>o</sub>. The source is at rest, so the spacing of the compressions in the air is still <var>λ</var><sub>app</sub> = <var>λ</var><sub>0</sub>.</li>
+<li>Relative to the observer the compressions approach at <var>v</var><sub>app</sub> = <var>v</var> + <var>v</var><sub>o</sub>.</li>
+<li>The number of compressions he meets per second is <span class="eq"><var>f</var>′ = <span class="fr"><i><var>v</var><sub>app</sub></i><i><var>λ</var><sub>app</sub></i></span> = <span class="fr"><i><var>v</var> + <var>v</var><sub>o</sub></i><i><var>v</var>/<var>f</var><sub>0</sub></i></span></span><span class="res"><var>f</var>′ = <var>f</var><sub>0</sub> <span class="fr"><i><var>v</var> + <var>v</var><sub>o</sub></i><i><var>v</var></i></span> &gt; <var>f</var><sub>0</sub></span></li>
+<li>Moving <b>away</b>, he is overtaken at the relative speed <var>v</var> − <var>v</var><sub>o</sub>, so <var>f</var>′ = <var>f</var><sub>0</sub>(<var>v</var> − <var>v</var><sub>o</sub>)/<var>v</var> &lt; <var>f</var><sub>0</sub>. If <var>v</var><sub>o</sub> = <var>v</var> he rides with one compression and hears nothing.</li>
+</ol>
+<div class="side"><h4>Remember</h4>Observer moving: the wavelength in the air stays <var>λ</var><sub>0</sub>; only the speed of the waves relative to the observer changes. So for him <var>f</var>′<var>λ</var>′ ≠ <var>v</var>; instead <var>f</var>′<var>λ</var>′ = speed of sound relative to him.</div>
+</div>
+<div class="ex"><h4>Worked example</h4>
+<p>A police siren at rest emits 1125 Hz. Your car moves towards it at 29 m s<sup>−1</sup>. Speed of sound 343 m s<sup>−1</sup>. What do you hear?</p>
+<details><summary>Solution</summary><div>
+Observer approaching a fixed source: <span class="eq"><var>f</var>′ = 1125 × <span class="fr"><i>343 + 29</i><i>343</i></span> = 1125 × 1.0845 = 1220 Hz.</span>
+<span class="ans">1220 Hz</span> Keep this number: in Case 3 the siren moves at the same 29 m s<sup>−1</sup> instead, and the answer is different.
+</div></details></div>
+</div>
+</section>
+
+<!-- ============ CASE 2 ============ -->
+<section class="case" id="c2">
+<div class="chead"><div class="no">2</div><div class="tt"><h2>The siren that crowds its own crests</h2><small>Observer at rest, source moving</small></div></div>
+<div class="cbody">
+<div class="scene">
+  <div class="stage"><canvas id="cv2" width="660" height="330"></canvas>
+    <div class="ctrl"><label>source speed <var>v</var><sub>s</sub>/<var>v</var> <input type="range" id="r2" min="0" max="0.9" step="0.05" value="0.5"><output id="o2"></output></label><button class="hear" id="h2">Hear: ahead, then behind</button></div></div>
+  <div class="read">
+    <p>Each circle is one compression, centred where the source <b>was</b> when it emitted it. The source chases the crests it sends forward and runs away from those it sends back.</p>
+    <div class="live" id="live2"></div>
+    <p>The crests still travel at <var>v</var>: the speed is fixed by the air, not by the source. What changes is the spacing.</p>
+  </div>
+</div>
+<figure class="field"><img src="img/ambulance.jpg" alt="An ambulance with lights flashing driving down a street" loading="lazy"><figcaption><h4>The siren drops as the ambulance passes</h4><p>While the ambulance comes at you, the siren keeps catching up with crests it has already sent ahead, so the crests in front are squeezed to <var>λ</var> = (<var>v</var> − <var>v</var><sub>s</sub>)/<var>f</var><sub>0</sub>. They still reach you at <var>v</var>, so more arrive each second: a higher pitch. The moment it passes you are behind it, where the crests are stretched to (<var>v</var> + <var>v</var><sub>s</sub>)/<var>f</var><sub>0</sub>: the pitch falls. At 25 m s<sup>−1</sup> the two notes differ by (340 + 25)/(340 − 25) ≈ 1.16, about two and a half semitones, which is the familiar “eee-yowww”.</p><a class="recall" href="#f-c2">Recall: <var>f</var>′ = <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> − <var>v</var><sub>s</sub>), Theory step 5</a><small class="cred">Photo: PattayaPatrol, <a href="https://commons.wikimedia.org/wiki/File:DSC_7730_Ambulance_with_lights_flashing_speeds_down_a_neighborhood_street.jpg" target="_blank" rel="noopener">CC BY-SA 4.0, Wikimedia Commons</a></small></figcaption></figure>
+<h3 class="lab">Theory</h3>
+<div class="theory">
+<ol class="der">
+<li>The source emits a compression at <var>t</var> = 0. In one period <var>T</var> = 1/<var>f</var><sub>0</sub> this compression travels <var>vT</var> = <var>λ</var><sub>0</sub> towards the observer.</li>
+<li>In the same time the source itself moves <var>v</var><sub>s</sub><var>T</var> towards the observer and emits the next compression from its new position.</li>
+<li>The distance between successive compressions in front of the source is therefore <span class="eq"><var>λ</var><sub>app</sub> = <var>λ</var><sub>0</sub> − <var>v</var><sub>s</sub><var>T</var> = <span class="fr"><i><var>v</var></i><i><var>f</var><sub>0</sub></i></span> − <span class="fr"><i><var>v</var><sub>s</sub></i><i><var>f</var><sub>0</sub></i></span> = <span class="fr"><i><var>v</var> − <var>v</var><sub>s</sub></i><i><var>f</var><sub>0</sub></i></span>.</span></li>
+<li>The speed of sound is fixed by the medium, so the compressions reach the stationary observer at <var>v</var><sub>app</sub> = <var>v</var>.</li>
+<li>Hence <span class="eq"><var>f</var>′ = <span class="fr"><i><var>v</var></i><i><var>λ</var><sub>app</sub></i></span> = <span class="fr"><i><var>v</var></i><i>(<var>v</var> − <var>v</var><sub>s</sub>)/<var>f</var><sub>0</sub></i></span></span><span class="res" id="f-c2"><var>f</var>′ = <var>f</var><sub>0</sub> <span class="fr"><i><var>v</var></i><i><var>v</var> − <var>v</var><sub>s</sub></i></span> &gt; <var>f</var><sub>0</sub></span></li>
+<li>Behind the source the compressions are spread out: <var>λ</var><sub>app</sub> = <var>λ</var><sub>0</sub> + <var>v</var><sub>s</sub><var>T</var> = (<var>v</var> + <var>v</var><sub>s</sub>)/<var>f</var><sub>0</sub>, so a receding source gives <var>f</var>′ = <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> + <var>v</var><sub>s</sub>) &lt; <var>f</var><sub>0</sub>.</li>
+</ol>
+<div class="side"><h4>Remember</h4>Source moving: the speed of the waves stays <var>v</var>; the wavelength in the air changes, to (<var>v</var> ∓ <var>v</var><sub>s</sub>)/<var>f</var><sub>0</sub> ahead of and behind the source. As <var>v</var><sub>s</sub> → <var>v</var> the wavelength ahead shrinks to zero and the crests pile into a shock (Case 9).</div>
+</div>
+<div class="check" data-ans="1"><b>Quick check.</b> A bullet passes you at 220 m s<sup>−1</sup> (sound 330 m s<sup>−1</sup>). Just before it passes you hear 3<var>f</var>; just after, 0.6<var>f</var>. By what fraction of the first pitch does it drop?
+<div class="opts"><button>0.67</button><button>0.8</button><button>1.2</button><button>3.0</button></div><div class="fb"></div></div>
+<div class="ex"><h4>Worked example</h4>
+<p>A high-speed train travels at 44.7 m s<sup>−1</sup> and sounds its 415 Hz horn. Speed of sound 343 m s<sup>−1</sup>. Find the frequency and wavelength heard by a person at a crossing when the train is (a) approaching, (b) leaving.</p>
+<details><summary>Solution</summary><div>
+The listener is at rest, so the wavelength he receives is the wavelength in the air.<br>
+(a) <var>f</var>′ = 415 × 343/(343 − 44.7) = 415 × 343/298.3 = 477 Hz; &nbsp; <var>λ</var>′ = (343 − 44.7)/415 = 0.719 m.<br>
+(b) <var>f</var>′ = 415 × 343/(343 + 44.7) = 367 Hz; &nbsp; <var>λ</var>′ = (343 + 44.7)/415 = 0.934 m.<br>
+<span class="ans">(a) 477 Hz, 0.719 m &nbsp; (b) 367 Hz, 0.934 m</span><br>The rise (+62 Hz) is bigger than the drop (−48 Hz): the formula is not symmetric.
+</div></details></div>
+</div>
+</section>
+
+<!-- ============ CASE 3 ============ -->
+<section class="case" id="c3">
+<div class="chead"><div class="no">3</div><div class="tt"><h2>Two cars on one road</h2><small>Both moving, the general formula</small></div></div>
+<div class="cbody">
+<div class="scene">
+  <div class="stage"><canvas id="cv3" width="660" height="260"></canvas>
+    <div class="ctrl">
+      <label><var>v</var><sub>s</sub> <input type="range" id="r3s" min="-60" max="60" step="1" value="29"><output id="o3s"></output></label>
+      <label><var>v</var><sub>o</sub> <input type="range" id="r3o" min="-60" max="60" step="1" value="0"><output id="o3o"></output></label>
+      <button class="hear" id="h3">Hear f₀ then f′</button>
+      <span style="font-size:13px;color:var(--mut)">m s⁻¹, + = towards the other car; <var>f</var><sub>0</sub> = 500 Hz, <var>v</var> = 343 m s⁻¹</span></div></div>
+  <div class="read">
+    <p>The strip between the cars is the air, shaded by pressure: dark bands are compressions. The red car is the source, the blue car the observer. Slide either speed; the arrows flip with the sign.</p>
+    <div class="live" id="live3"></div>
+    <p>Try <var>v</var><sub>s</sub> = 29, <var>v</var><sub>o</sub> = 0 and then <var>v</var><sub>s</sub> = 0, <var>v</var><sub>o</sub> = 29. Same closing speed, different pitch.</p>
+  </div>
+</div>
+<h3 class="lab">Theory</h3>
+<div class="theory">
+<ol class="der">
+<li>The source moves towards the observer at <var>v</var><sub>s</sub>, so the wavelength in the air ahead of it is <var>λ</var><sub>app</sub> = (<var>v</var> − <var>v</var><sub>s</sub>)/<var>f</var><sub>0</sub> (Case 2).</li>
+<li>The observer moves towards the source at <var>v</var><sub>o</sub>, so these compressions reach him at <var>v</var><sub>app</sub> = <var>v</var> + <var>v</var><sub>o</sub> (Case 1).</li>
+<li>Hence <span class="eq"><var>f</var>′ = <span class="fr"><i><var>v</var><sub>app</sub></i><i><var>λ</var><sub>app</sub></i></span> = <var>f</var><sub>0</sub> <span class="fr"><i><var>v</var> + <var>v</var><sub>o</sub></i><i><var>v</var> − <var>v</var><sub>s</sub></i></span>.</span></li>
+<li>Reversing either motion reverses the sign of that speed, which gives all four cases at once:<span class="res"><var>f</var>′ = <var>f</var><sub>0</sub> <span class="fr"><i><var>v</var> ± <var>v</var><sub>o</sub></i><i><var>v</var> ∓ <var>v</var><sub>s</sub></i></span></span>upper signs for motion towards the other body, lower signs for motion away.</li>
+<li>Source and observer are not interchangeable: one changes the wavelength, the other the relative speed. Only for <var>v</var><sub>o</sub>, <var>v</var><sub>s</sub> ≪ <var>v</var> do they become symmetric. To first order <span class="eq"><span class="fr"><i><var>f</var>′</i><i><var>f</var><sub>0</sub></i></span> ≈ (1 + <span class="fr"><i><var>v</var><sub>o</sub></i><i><var>v</var></i></span>)(1 + <span class="fr"><i><var>v</var><sub>s</sub></i><i><var>v</var></i></span>) ≈ 1 + <span class="fr"><i><var>v</var><sub>o</sub> + <var>v</var><sub>s</sub></i><i><var>v</var></i></span>, &nbsp; <span class="fr"><i>Δ<var>f</var></i><i><var>f</var><sub>0</sub></i></span> ≈ <span class="fr"><i><var>u</var><sub>rel</sub></i><i><var>v</var></i></span></span>where <var>u</var><sub>rel</sub> = <var>v</var><sub>o</sub> + <var>v</var><sub>s</sub> is the rate at which the separation closes.</li>
+</ol>
+<div class="side"><h4>The four cases</h4>
+<table style="width:100%;font-size:14px;border-collapse:collapse">
+<tr><td>S towards, O towards</td><td>(<var>v</var>+<var>v</var><sub>o</sub>)/(<var>v</var>−<var>v</var><sub>s</sub>)</td></tr>
+<tr><td>S towards, O away</td><td>(<var>v</var>−<var>v</var><sub>o</sub>)/(<var>v</var>−<var>v</var><sub>s</sub>)</td></tr>
+<tr><td>S away, O towards</td><td>(<var>v</var>+<var>v</var><sub>o</sub>)/(<var>v</var>+<var>v</var><sub>s</sub>)</td></tr>
+<tr><td>S away, O away</td><td>(<var>v</var>−<var>v</var><sub>o</sub>)/(<var>v</var>+<var>v</var><sub>s</sub>)</td></tr></table>
+<p style="margin:8px 0 0">A source moving <b>with</b> the observer at the same velocity (still air) gives <var>f</var>′ = <var>f</var><sub>0</sub>: the engineer on a train hears his own horn unchanged.</p></div>
+</div>
+<div class="ex"><h4>Worked example</h4>
+<p>A siren emits 1125 Hz; speed of sound 343 m s<sup>−1</sup>. Find what you hear when (a) you are at rest and the police car approaches at 29 m s<sup>−1</sup>; (b) the police car is at rest and you approach at 29; (c) you approach each other at 14.5 each; (d) you move at 9 m s<sup>−1</sup> and the police car chases you from behind at 38.</p>
+<details><summary>Solution</summary><div>
+(a) 1125 × 343/(343 − 29) = 1229 Hz. &nbsp; (b) 1125 × (343 + 29)/343 = 1220 Hz. &nbsp; (c) 1125 × (343 + 14.5)/(343 − 14.5) = 1224 Hz.<br>
+(d) You move away from the siren (−9 in the numerator); the siren moves towards you (−38 in the denominator): 1125 × (343 − 9)/(343 − 38) = 1125 × 334/305 = 1232 Hz.<br>
+<span class="ans">1229, 1220, 1224, 1232 Hz</span><br>The rate of approach is 29 m s<sup>−1</sup> in all four, yet the answers differ: only motion relative to the air counts.
+</div></details></div>
+</div>
+</section>
+
+<!-- ============ CASE 4 ============ -->
+<section class="case" id="c4">
+<div class="chead"><div class="no">4</div><div class="tt"><h2>A wind across the station yard</h2><small>Moving medium</small></div></div>
+<div class="cbody">
+<div class="scene">
+  <div class="stage"><canvas id="cv4" width="660" height="330"></canvas>
+    <div class="ctrl"><label>wind <var>w</var>/<var>v</var> <input type="range" id="r4" min="-0.5" max="0.5" step="0.05" value="0.3"><output id="o4"></output></label><span style="font-size:13px;color:var(--mut)">+ = blowing to the right</span></div></div>
+  <div class="read">
+    <p>Grey specks are parcels of air drifting with the wind. Each compression is a circle in the <b>air</b>, so its centre drifts with the specks. Source and both listeners are fixed to the ground.</p>
+    <div class="live" id="live4"></div>
+    <p>Downwind the crests are farther apart <em>and</em> faster, in the same ratio. Every crest that leaves still arrives, one per period: no shift.</p>
+  </div>
+</div>
+<h3 class="lab">Theory</h3>
+<div class="theory">
+<ol class="der">
+<li>Work in the ground frame. Sound moving from <var>S</var> to <var>O</var>, with a wind <var>w</var> behind it, travels at <var>v</var> + <var>w</var> relative to the ground.</li>
+<li>In one period <var>T</var> = 1/<var>f</var><sub>0</sub> a compression moves (<var>v</var> + <var>w</var>)<var>T</var>, while the source, moving towards <var>O</var> at <var>v</var><sub>s</sub>, moves <var>v</var><sub>s</sub><var>T</var>. The spacing ahead of the source is <span class="eq"><var>λ</var>′ = <span class="fr"><i><var>v</var> + <var>w</var> − <var>v</var><sub>s</sub></i><i><var>f</var><sub>0</sub></i></span>.</span></li>
+<li>The observer moves towards <var>S</var> at <var>v</var><sub>o</sub>, so the compressions pass him at <var>v</var> + <var>w</var> + <var>v</var><sub>o</sub>.</li>
+<li>Hence <span class="res"><var>f</var>′ = <var>f</var><sub>0</sub> <span class="fr"><i><var>v</var> + <var>w</var> ± <var>v</var><sub>o</sub></i><i><var>v</var> + <var>w</var> ∓ <var>v</var><sub>s</sub></i></span></span>where <var>w</var> is the wind's component from source to observer (negative if it blows from observer to source).</li>
+<li><b>Wind alone shifts nothing.</b> With <var>v</var><sub>o</sub> = <var>v</var><sub>s</sub> = 0, <var>f</var>′ = <var>f</var><sub>0</sub>; only the wavelength changes, to (<var>v</var> ± <var>w</var>)/<var>f</var><sub>0</sub>.</li>
+<li><b>Check in the air's frame.</b> There the source moves at <var>v</var><sub>s</sub> − <var>w</var> towards <var>O</var> and the observer at <var>v</var><sub>o</sub> + <var>w</var> towards <var>S</var>; the still-air formula <var>f</var><sub>0</sub>[<var>v</var> + (<var>v</var><sub>o</sub> + <var>w</var>)]/[<var>v</var> − (<var>v</var><sub>s</sub> − <var>w</var>)] is the same result.</li>
+</ol>
+<div class="side"><h4>Head wind vs tail wind</h4>Wind does not create a shift, but it changes the size of one that motion creates: the same <var>v</var><sub>s</sub> and <var>v</var><sub>o</sub> are a larger fraction of the slower (head-wind) sound speed, so the shift grows against the wind.</div>
+</div>
+<div class="check" data-ans="1"><b>Quick check.</b> Two trains approach each other at 34.2 m s<sup>−1</sup> each; one whistles at 525 Hz (<var>v</var> = 343). Still air gives 641 Hz. With a 15.3 m s<sup>−1</sup> wind blowing <b>towards the whistle</b>, the other train hears
+<div class="opts"><button>636 Hz</button><button>647 Hz</button><button>641 Hz</button></div><div class="fb"></div></div>
+<div class="tut" id="tut-wind"><h3 class="lab">Build it step by step: the wind</h3>
+<div class="scene"><div class="stage"><canvas id="tc-wind" width="660" height="330"></canvas><div class="ctrl"><span>Click the figure or press Next step</span></div></div>
+<div class="read"><div class="tcount"></div><p class="tsay"></p><div class="tbtns"><button class="tback">Back</button><button class="tnext">Next step</button><button class="tagain">Start again</button></div><div class="tfb"></div></div></div></div>
+<div class="ex"><h4>Worked example</h4>
+<p>A train standing in a yard blows a 400 Hz whistle. A wind starts blowing from the yard towards the station platform at 10 m s<sup>−1</sup>; speed of sound in still air 340 m s<sup>−1</sup>. For an observer on the platform, find the frequency, the speed of the sound, and the wavelength.</p>
+<details><summary>Solution</summary><div>
+Source and observer are both at rest on the ground: <var>f</var>′ = 400 × (340 + 10)/(340 + 10) = 400 Hz.<br>
+The wind blows from the train to the platform, so the sound reaches him at 340 + 10 = 350 m s<sup>−1</sup>, and the wavelength on that side is 350/400 = 0.875 m (instead of 0.85 m).<br>
+<span class="ans">400 Hz, 350 m s⁻¹, 0.875 m</span>
+</div></details></div>
+</div>
+</section>
+
+<!-- ============ CASE 5 ============ -->
+<section class="case" id="c5">
+<div class="chead"><div class="no">5</div><div class="tt"><h2>The bat, the wall and the second shift</h2><small>Reflection, echo, beats</small></div></div>
+<div class="cbody">
+<div class="scene">
+  <div class="stage"><canvas id="cv5" width="660" height="380"></canvas>
+    <div class="ctrl"><label>source speed (m s⁻¹) <input type="range" id="r5" min="0" max="6" step="0.25" value="3"><output id="o5"></output></label><button class="hear" id="h5">Hear direct + echo</button></div></div>
+  <div class="read">
+    <p>Top: a source (red) drives towards a fixed wall; a listener (blue) stands behind it. Solid circles are the direct sound; dashed arcs are the echo, which looks like sound from a mirror-image source behind the wall.</p>
+    <p>Bottom: the two signals the listener receives, and their sum. The slow swelling is the beat.</p>
+    <div class="live" id="live5"></div>
+  </div>
+</div>
+<figure class="field"><img src="img/bat.jpg" alt="A Townsend’s big-eared bat held in a gloved hand" loading="lazy"><figcaption><h4>A bat hears its own echo shifted twice</h4><p>The bat flies at a wall (or a moth) calling at about 40 kHz. The wall first receives the call as a stationary <b>observer</b> of an approaching source, then sends it back as a stationary <b>source</b> to a bat that is now an approaching observer. Two shifts multiply: <var>f</var><sub>0</sub>(<var>v</var> + <var>u</var>)/(<var>v</var> − <var>u</var>) ≈ <var>f</var><sub>0</sub>(1 + 2<var>u</var>/<var>v</var>). At 8.58 m s<sup>−1</sup> the echo comes back at 41.2 kHz instead of 39.2 kHz, and from that 5% rise the bat reads its closing speed. Police radar guns and Doppler blood-flow meters use the same double shift.</p><a class="recall" href="#f-c5">Recall: the two-step echo formula, Theory step 2</a><small class="cred">Photo: U.S. Fish and Wildlife Service, <a href="https://commons.wikimedia.org/wiki/File:Townsends_big-eared_bat_(6009182505).jpg" target="_blank" rel="noopener">Public domain, Wikimedia Commons</a></small></figcaption></figure>
+<h3 class="lab">Theory</h3>
+<div class="theory">
+<ol class="der">
+<li><b>Two steps: the reflector is first an observer, then a source.</b> A car sounds <var>n</var><sub>0</sub> while moving at <var>v</var><sub>c</sub> towards a fixed wall. The wall is a stationary observer of a moving source: <span class="eq"><var>n</var><sub>1</sub> = <var>n</var><sub>0</sub> <span class="fr"><i><var>v</var></i><i><var>v</var> − <var>v</var><sub>c</sub></i></span>.</span></li>
+<li>The wall re-emits <var>n</var><sub>1</sub> as a stationary source, and the driver is an observer moving towards it: <span class="res" id="f-c5"><var>n</var><sub>ap</sub> = <var>n</var><sub>1</sub> <span class="fr"><i><var>v</var> + <var>v</var><sub>c</sub></i><i><var>v</var></i></span> = <var>n</var><sub>0</sub> <span class="fr"><i><var>v</var> + <var>v</var><sub>c</sub></i><i><var>v</var> − <var>v</var><sub>c</sub></i></span></span></li>
+<li><b>Image method.</b> For a fixed wall the echo is the sound of the car's mirror image behind the wall, approaching the driver at <var>v</var><sub>c</sub>. Image and driver approach each other at <var>v</var><sub>c</sub> each, which gives the same result in one step. Do not use the image when the wall itself moves.</li>
+<li><b>Moving reflector.</b> A reflector approaching at <var>v</var><sub>w</sub> receives, from a source approaching it at <var>v</var><sub>s</sub>, <var>f</var><sub>w</sub> = <var>f</var><sub>0</sub>(<var>v</var> + <var>v</var><sub>w</sub>)/(<var>v</var> − <var>v</var><sub>s</sub>). It sends this back as a source moving at <var>v</var><sub>w</sub> towards the listener, so a listener approaching at <var>v</var><sub>o</sub> hears <var>f</var><sub>w</sub>(<var>v</var> + <var>v</var><sub>o</sub>)/(<var>v</var> − <var>v</var><sub>w</sub>). The reflected wavelength is (<var>v</var> − <var>v</var><sub>w</sub>)/<var>f</var><sub>w</sub>.</li>
+<li>For a fixed source and receiver and a reflector approaching at <var>u</var> ≪ <var>v</var>: <span class="eq"><var>f</var><sub>r</sub> = <var>f</var><sub>0</sub> <span class="fr"><i><var>v</var> + <var>u</var></i><i><var>v</var> − <var>u</var></i></span>, &nbsp; <span class="fr"><i><var>f</var><sub>r</sub> − <var>f</var><sub>0</sub></i><i><var>f</var><sub>0</sub></i></span> = <span class="fr"><i>2<var>u</var></i><i><var>v</var> − <var>u</var></i></span> ≈ <span class="fr"><i>2<var>u</var></i><i><var>v</var></i></span></span>twice the one-way shift: the principle of sonar speed measurement and the Doppler blood-flow meter.</li>
+<li><b>Beats.</b> Two received frequencies <var>f</var><sub>1</sub>, <var>f</var><sub>2</sub> give <var>f</var><sub>b</sub> = |<var>f</var><sub>1</sub> − <var>f</var><sub>2</sub>|. Listener behind a source moving to a wall at <var>v</var><sub>s</sub>: direct <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> + <var>v</var><sub>s</sub>), echo <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> − <var>v</var><sub>s</sub>), so <var>f</var><sub>b</sub> = 2<var>f</var><sub>0</sub><var>v v</var><sub>s</sub>/(<var>v</var>² − <var>v</var><sub>s</sub>²) ≈ 2<var>f</var><sub>0</sub><var>v</var><sub>s</sub>/<var>v</var>. A listener walking at <var>u</var> between two identical sources: <var>f</var><sub>b</sub> = 2<var>f</var><sub>0</sub><var>u</var>/<var>v</var>.</li>
+</ol>
+<div class="side"><h4>A trap</h4>Listener <b>between</b> the moving source and the wall: the direct sound and the echo (from the image, also approaching at <var>v</var><sub>s</sub>) both arrive at <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> − <var>v</var><sub>s</sub>). No beats.</div>
+</div>
+<div class="tut" id="tut-echo"><h3 class="lab">Build it step by step: the wall echo</h3>
+<div class="scene"><div class="stage"><canvas id="tc-echo" width="660" height="330"></canvas><div class="ctrl"><span>Click the figure or press Next step</span></div></div>
+<div class="read"><div class="tcount"></div><p class="tsay"></p><div class="tbtns"><button class="tback">Back</button><button class="tnext">Next step</button><button class="tagain">Start again</button></div><div class="tfb"></div></div></div></div>
+<div class="tut" id="tut-beats"><h3 class="lab">Build it step by step: beats from direct sound and echo</h3>
+<div class="scene"><div class="stage"><canvas id="tc-beats" width="660" height="370"></canvas><div class="ctrl"><span>Click the figure or press Next step</span></div></div>
+<div class="read"><div class="tcount"></div><p class="tsay"></p><div class="tbtns"><button class="tback">Back</button><button class="tnext">Next step</button><button class="tagain">Start again</button></div><div class="tfb"></div></div></div></div>
+<div class="ex"><h4>Worked example</h4>
+<p>A bat emitting 39.2 kHz swoops straight at a flat wall at 8.58 m s<sup>−1</sup> (sound 343 m s<sup>−1</sup>). What frequency does it hear reflected? And: a 1000 Hz siren moves away from you towards a cliff at 10 m s<sup>−1</sup> (sound 330 m s<sup>−1</sup>); find the beat frequency between direct sound and echo.</p>
+<details><summary>Solution</summary><div>
+Bat: a source moving towards a fixed wall hears its echo at <var>f</var><sub>0</sub>(<var>v</var> + <var>u</var>)/(<var>v</var> − <var>u</var>) = 39.2 × 351.58/334.42 = 41.2 kHz.<br>
+Siren: directly it recedes, <var>f</var><sub>1</sub> = 1000 × 330/340 = 970.6 Hz. The cliff receives an approaching source, 1000 × 330/320 = 1031.25 Hz, and returns it unchanged (cliff and you at rest). <var>f</var><sub>b</sub> = 1031.25 − 970.59 = 60.7 Hz.<br>
+<span class="ans">41.2 kHz; 60.7 Hz</span><br>The ear separates beats only up to about 15 Hz, so 61 Hz is heard as a roughness, not as distinct beats.
+</div></details></div>
+</div>
+</section>
+
+<!-- ============ CASE 6 ============ -->
+<section class="case" id="c6">
+<div class="chead"><div class="no">6</div><div class="tt"><h2>The level crossing: only the line of sight counts</h2><small>Motion at an angle</small></div></div>
+<div class="cbody">
+<div class="scene">
+  <div class="stage"><canvas id="cv6" width="660" height="360"></canvas>
+    <div class="ctrl"><label>train position <input type="range" id="r6" min="-300" max="300" step="5" value="-120"><output id="o6"></output></label><button id="p6">Play</button><span style="font-size:13px;color:var(--mut)">train 55 m s⁻¹, horn 289 Hz, car 20 m south</span></div></div>
+  <div class="read">
+    <p>Top view. The train runs east; the parked car is south of the crossing. The train's velocity is split into a red part along the line to the car and a grey part across it.</p>
+    <div class="live" id="live6"></div>
+    <p>Only the red part crowds the crests on their way to the car. When the train is level with the car, the red part is zero and the car hears <var>f</var><sub>0</sub>.</p>
+  </div>
+</div>
+<figure class="field"><img src="img/crossing.jpg" alt="A train passing through a level crossing with barriers down" loading="lazy"><figcaption><h4>Why the horn is “true” right at the crossing</h4><p>Only the part of the train’s velocity along the line from train to listener crowds the crests. Far up the track, that line nearly runs along the track, so cos <var>θ</var> ≈ 1 and you get the full shift. As the train reaches the crossing, the line to a car waiting beside it turns sideways to the track: cos <var>θ</var> → 0, so the sound sent at that instant arrives at exactly <var>f</var><sub>0</sub>, even though the train is still moving fast.</p><a class="recall" href="#f-c6">Recall: <var>f</var>′ = <var>f</var><sub>0</sub>(<var>v</var> + <var>v</var><sub>o</sub> cos <var>φ</var>)/(<var>v</var> − <var>v</var><sub>s</sub> cos <var>θ</var>), Theory step 5</a><small class="cred">Photo: Jaggery (geograph.org.uk), <a href="https://commons.wikimedia.org/wiki/File:Train_on_Gobowen_level_crossing_-_geograph.org.uk_-_4208277.jpg" target="_blank" rel="noopener">CC BY-SA 2.0, Wikimedia Commons</a></small></figcaption></figure>
+<h3 class="lab">Theory</h3>
+<div class="theory">
+<ol class="der">
+<li>A source of frequency <var>f</var><sub>0</sub> moves at <var>v</var><sub>s</sub> in still air. Its velocity makes an angle <var>θ</var> with the line from the source to a distant observer at rest, at distance <var>r</var>.</li>
+<li>A compression emitted at <var>t</var> = 0 reaches the observer at <var>t</var><sub>1</sub> = <var>r</var>/<var>v</var>.</li>
+<li>In one period the source moves <var>v</var><sub>s</sub><var>T</var>; its distance from the observer shrinks by the component <var>v</var><sub>s</sub><var>T</var> cos <var>θ</var>. The next compression, emitted at <var>t</var> = <var>T</var>, arrives at <span class="eq"><var>t</var><sub>2</sub> = <var>T</var> + <span class="fr"><i><var>r</var> − <var>v</var><sub>s</sub><var>T</var> cos <var>θ</var></i><i><var>v</var></i></span>.</span></li>
+<li>The observer hears compressions separated by <span class="eq"><var>T</var>′ = <var>t</var><sub>2</sub> − <var>t</var><sub>1</sub> = <var>T</var>(1 − <span class="fr"><i><var>v</var><sub>s</sub> cos <var>θ</var></i><i><var>v</var></i></span>), &nbsp; so &nbsp; <var>f</var>′ = <var>f</var><sub>0</sub> <span class="fr"><i><var>v</var></i><i><var>v</var> − <var>v</var><sub>s</sub> cos <var>θ</var></i></span>.</span></li>
+<li>An observer moving at <var>v</var><sub>o</sub> at angle <var>φ</var> to the line observer → source: near him the waves are plane, <var>λ</var> apart; only <var>v</var><sub>o</sub> cos <var>φ</var> carries him into them, the perpendicular part slides him along a wavefront. Both together: <span class="res" id="f-c6"><var>f</var>′ = <var>f</var><sub>0</sub> <span class="fr"><i><var>v</var> + <var>v</var><sub>o</sub> cos <var>φ</var></i><i><var>v</var> − <var>v</var><sub>s</sub> cos <var>θ</var></i></span></span></li>
+</ol>
+<div class="side"><h4>The three rules</h4>(1) Only velocity components along the line of sight count. (2) The line of sight joins the source where it was when it <b>emitted</b> to the observer where he is when he <b>hears</b>. (3) Use the source's velocity at emission and the observer's velocity at reception. Rule (3) holds for accelerated motion too.</div>
+</div>
+<div class="check" data-ans="2"><b>Quick check.</b> A whistle is whirled in a horizontal circle; you stand at the centre. The pitch you hear is
+<div class="opts"><button>higher</button><button>lower</button><button>unchanged</button><button>wobbling</button></div><div class="fb"></div></div>
+<div class="tut" id="tut-comp"><h3 class="lab">Build it step by step: keep only the part along the line</h3>
+<div class="scene"><div class="stage"><canvas id="tc-comp" width="660" height="360"></canvas><div class="ctrl"><span>Click the figure or press Next step</span></div></div>
+<div class="read"><div class="tcount"></div><p class="tsay"></p><div class="tbtns"><button class="tback">Back</button><button class="tnext">Next step</button><button class="tagain">Start again</button></div><div class="tfb"></div></div></div></div>
+<div class="ex"><h4>Worked example</h4>
+<p>A car is parked 20.0 m directly south of a railway crossing. A train approaches from the west at 55.0 m s<sup>−1</sup> and sounds a short blast of its 289 Hz horn when 20.0 m west of the crossing. Speed of sound 343 m s<sup>−1</sup>. What does the driver hear?</p>
+<details><summary>Solution</summary><div>
+The blast is emitted 20 m west; the car is 20 m south: the line of sight makes 45° with the track. The car is at rest; only the train's component along that line counts: 55.0 cos 45° = 38.9 m s<sup>−1</sup> towards the car.
+<span class="eq"><var>f</var>′ = 289 × <span class="fr"><i>343</i><i>343 − 38.9</i></span> = 326 Hz</span><span class="ans">326 Hz</span>
+</div></details></div>
+</div>
+</section>
+
+<!-- ============ CASE 7 ============ -->
+<section class="case" id="c7">
+<div class="chead"><div class="no">7</div><div class="tt"><h2>The pitch drop, drawn as it happens</h2><small>A source passing by</small></div></div>
+<div class="cbody">
+<div class="scene">
+  <div class="stage"><canvas id="cv7" width="660" height="420"></canvas>
+    <div class="ctrl"><label>closest distance <var>d</var> (m) <input type="range" id="r7" min="5" max="200" step="5" value="100"><output id="o7"></output></label><button class="hear" id="h7">Hear the pass</button><span style="font-size:13px;color:var(--mut)">1000 Hz, 20 m s⁻¹, <var>v</var> = 340</span></div></div>
+  <div class="read">
+    <p>The train passes a listener at closest distance <var>d</var>. Below, the frequency the listener hears is plotted against the time <b>he hears it</b>, traced live.</p>
+    <div class="live" id="live7"></div>
+    <p>Shrink <var>d</var>: the smooth step sharpens into the sudden drop of Case 2. Grow <var>d</var>: it stretches out.</p>
+  </div>
+</div>
+<h3 class="lab">Theory</h3>
+<div class="theory">
+<ol class="der">
+<li>The source moves at constant speed <var>u</var> along a line that passes at distance <var>d</var> from an observer at rest. With <var>x</var> the source's position along the line (<var>x</var> = 0 at closest approach), the angle between its velocity and the line of sight satisfies <span class="eq">cos <var>θ</var> = <span class="fr"><i>−<var>x</var></i><i>√(<var>x</var>² + <var>d</var>²)</i></span>, &nbsp; <var>f</var> = <span class="fr"><i><var>f</var><sub>0</sub></i><i>1 − (<var>u</var>/<var>v</var>) cos <var>θ</var></i></span>.</span></li>
+<li>Far away and approaching, <var>θ</var> → 0: <var>f</var> → <var>f</var><sub>0</sub>/(1 − <var>u</var>/<var>v</var>). Far away and receding: <var>f</var> → <var>f</var><sub>0</sub>/(1 + <var>u</var>/<var>v</var>). The two plateaus give <var>u</var>: <var>f</var><sub>a</sub>/<var>f</var><sub>b</sub> = (<var>v</var> + <var>u</var>)/(<var>v</var> − <var>u</var>).</li>
+<li>The sound emitted at closest approach has cos <var>θ</var> = 0, so it is heard at exactly <var>f</var><sub>0</sub>, but <var>d</var>/<var>v</var> after the source passes.</li>
+<li>Near <var>x</var> = 0, <var>f</var> ≈ <var>f</var><sub>0</sub>(1 − <var>ux</var>/<var>vd</var>) and <var>x</var> = <var>ut</var>, so the central slope is <span class="res"><span class="fr"><i><var>df</var></i><i><var>dt</var></i></span>|<sub>centre</sub> = −<span class="fr"><i><var>f</var><sub>0</sub><var>u</var>²</i><i><var>vd</var></i></span></span>steeper for smaller <var>d</var>; as <var>d</var> → 0 it becomes the sudden drop.</li>
+<li>Exactly: a sound emitted at <var>t</var><sub>e</sub> is heard at <var>t</var><sub>r</sub> = <var>t</var><sub>e</sub> + <var>r</var>(<var>t</var><sub>e</sub>)/<var>v</var>. Differentiating, <var>dt</var><sub>r</sub>/<var>dt</var><sub>e</sub> = 1 − <var>v</var><sub>r</sub>/<var>v</var>, with <var>v</var><sub>r</sub> the component of the source velocity towards the observer at emission, so <var>f</var> = <var>f</var><sub>0</sub>/(1 − <var>v</var><sub>r</sub>/<var>v</var>) for <b>any</b> motion of the source, straight or curved, uniform or accelerated.</li>
+</ol>
+<div class="side"><h4>Reading an f–t graph</h4>It falls monotonically, never rises; it is not symmetric about the moment of closest approach; and its centre (where <var>f</var> = <var>f</var><sub>0</sub>) is shifted later by <var>d</var>/<var>v</var>. Any option graph that is symmetric about <var>t</var><sub>0</sub> is wrong.</div>
+</div>
+<div class="ex"><h4>Worked example</h4>
+<p>A train runs at 20 m s<sup>−1</sup> blowing a 1000 Hz whistle. You stand 100 m from the track; <var>t</var> = 0 is closest approach; <var>v</var> = 340 m s<sup>−1</sup>. Find (a) the frequencies far away approaching and receding, and when you hear 1000 Hz; (b) the frequency of the sound emitted at <var>t</var> = −10 s and −5 s.</p>
+<details><summary>Solution</summary><div>
+(a) <var>f</var><sub>app</sub> = 1000/(1 − 20/340) = 1062.5 Hz; <var>f</var><sub>rec</sub> = 1000/(1 + 20/340) = 944.4 Hz. The sound emitted at <var>t</var> = 0 has cos <var>θ</var> = 0, heard at 1000 Hz at <var>t</var> = 100/340 = 0.29 s.<br>
+(b) At −10 s the train is 200 m before closest approach: cos <var>θ</var> = 200/√(200² + 100²) = 0.894, <var>f</var> = 1000/(1 − 0.0588 × 0.894) = 1055.5 Hz. At −5 s: cos <var>θ</var> = 0.707, <var>f</var> = 1043.4 Hz.<br>
+<span class="ans">1062.5, 944.4 Hz; 1000 Hz at 0.29 s; 1055.5, 1043.4 Hz</span>
+</div></details></div>
+</div>
+</section>
+
+<!-- ============ CASE 8 ============ -->
+<section class="case" id="c8">
+<div class="chead"><div class="no">8</div><div class="tt"><h2>A whistle on a string</h2><small>Circular motion</small></div></div>
+<div class="cbody">
+<div class="scene">
+  <div class="stage"><canvas id="cv8" width="660" height="340"></canvas>
+    <div class="ctrl"><label>listener distance <var>D</var>/<var>R</var> <input type="range" id="r8" min="1.2" max="4" step="0.1" value="2.2"><output id="o8"></output></label><span style="font-size:13px;color:var(--mut)"><var>u</var>/<var>v</var> = 0.25</span></div></div>
+  <div class="read">
+    <p>The source circles at constant speed; the listener (blue) is outside. The two tangent lines from the listener mark the only points where the velocity points straight at him (maximum) or straight away (minimum). Right: <var>f</var> against emission time.</p>
+    <div class="live" id="live8"></div>
+  </div>
+</div>
+<h3 class="lab">Theory</h3>
+<div class="theory">
+<ol class="der">
+<li><b>Observer at the centre, source on the circle</b> (or the reverse): the velocity is always perpendicular to the radius, which is the line of sight. No shift at all.</li>
+<li><b>Source on the circle</b> (radius <var>R</var>, speed <var>u</var> = <var>ωR</var>), <b>observer outside</b> at distance <var>D</var>: the component of velocity along the line of sight is largest at the two tangent points, where it is the whole of <var>u</var>: <span class="res"><var>f</var><sub>max</sub> = <span class="fr"><i><var>f</var><sub>0</sub></i><i>1 − <var>u</var>/<var>v</var></i></span>, &nbsp; <var>f</var><sub>min</sub> = <span class="fr"><i><var>f</var><sub>0</sub></i><i>1 + <var>u</var>/<var>v</var></i></span></span></li>
+<li>Both tangents have the same length √(<var>D</var>² − <var>R</var>²), so the sound from both takes the same time to arrive. The time between hearing the minimum and the maximum equals the time the source takes between the tangent points: the near arc 2<var>α</var> (cos <var>α</var> = <var>R</var>/<var>D</var>) or the far arc 2π − 2<var>α</var>.</li>
+<li>From the minimum (moving away) the source must go round the far side to reach the maximum: <span class="eq"><var>t</var> = <span class="fr"><i>(2π − 2<var>α</var>)<var>R</var></i><i><var>u</var></i></span> = <span class="fr"><i>2<var>R</var></i><i><var>u</var></i></span>[π − cos<sup>−1</sup>(<var>R</var>/<var>D</var>)].</span></li>
+<li><b>Observer inside</b> at distance <var>d</var> &lt; <var>R</var> from the centre: the largest component along the line to him is <var>ud</var>/<var>R</var> = <var>ωd</var>, so <var>f</var><sub>max, min</sub> = <var>f</var><sub>0</sub>/(1 ∓ <var>ωd</var>/<var>v</var>).</li>
+</ol>
+<div class="side"><h4>Same circle, same speed</h4>A source and an observer moving round the same circle with the same speed hear <var>f</var><sub>0</sub>: they ride the same rotating chord, so their separation never changes and every crest takes the same time to cross.</div>
+</div>
+<div class="ex"><h4>Worked example</h4>
+<p>A 538 Hz whistle moves in a circle of radius 71.2 cm at 14.7 rad s<sup>−1</sup>. What are the lowest and highest frequencies heard by a listener far away, at rest relative to the centre? (<var>v</var> = 343 m s<sup>−1</sup>)</p>
+<details><summary>Solution</summary><div>
+<var>u</var> = <var>ωr</var> = 14.7 × 0.712 = 10.47 m s<sup>−1</sup>. The extremes come when the whistle moves straight away from or towards him:<br>
+<var>f</var><sub>min</sub> = 538 × 343/(343 + 10.47) = 522 Hz; &nbsp; <var>f</var><sub>max</sub> = 538 × 343/(343 − 10.47) = 555 Hz.<br>
+<span class="ans">522 Hz, 555 Hz</span>
+</div></details></div>
+</div>
+</section>
+
+<!-- ============ CASE 9 ============ -->
+<section class="case" id="c9">
+<div class="chead"><div class="no">9</div><div class="tt"><h2>The Mach cone and the sonic boom</h2><small>Faster than sound</small></div></div>
+<div class="cbody">
+<div class="scene">
+  <div class="stage"><canvas id="cv9" width="660" height="330"></canvas>
+    <div class="ctrl"><label>Mach number <var>M</var> = <var>v</var><sub>s</sub>/<var>v</var> <input type="range" id="r9" min="0.5" max="3" step="0.05" value="1.8"><output id="o9"></output></label></div></div>
+  <div class="read">
+    <p>Below <var>M</var> = 1 the circles crowd ahead but never touch. At <var>M</var> = 1 they all touch at the nose. Above it the source leaves its sound behind and every circle is tangent to one cone.</p>
+    <div class="live" id="live9"></div>
+  </div>
+</div>
+<figure class="field"><img src="img/fa18.jpg" alt="An F/A-18 Hornet with a cone of condensed vapour around it near the speed of sound" loading="lazy"><figcaption><h4>The vapour cone around a jet near Mach 1</h4><p>Near the speed of sound the jet keeps up with the crests it emits, and they pile up into a cone whose half-angle obeys sin <var>θ</var> = 1/<var>M</var>. Across that front the pressure and temperature change suddenly. In humid air the sudden drop in temperature behind the front pushes the air below its dew point, and the water condenses into the white cloud for an instant. The “boom” is not a single event when the plane “breaks the barrier”. It is this cone sweeping over the ground for as long as the plane stays supersonic.</p><a class="recall" href="#f-c9">Recall: sin <var>θ</var> = <var>v</var>/<var>v</var><sub>s</sub> = 1/<var>M</var>, Theory step 2</a><small class="cred">Photo: Ensign John Gay, U.S. Navy, <a href="https://commons.wikimedia.org/wiki/File:FA-18_Hornet_breaking_sound_barrier_(7_July_1999).jpg" target="_blank" rel="noopener">Public domain, Wikimedia Commons</a></small></figcaption></figure>
+<h3 class="lab">Theory</h3>
+<div class="theory">
+<ol class="der">
+<li>For <var>v</var><sub>s</sub> &gt; <var>v</var> the formula <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> − <var>v</var><sub>s</sub>) turns negative: the source overtakes its own sound.</li>
+<li>The sphere emitted from <var>S</var>′ a time <var>t</var> ago has radius <var>vt</var>, while the source has moved <var>v</var><sub>s</sub><var>t</var> to <var>S</var>. All these spheres are tangent to a cone with vertex at the source and half-angle <var>θ</var>: <span class="res" id="f-c9">sin <var>θ</var> = <span class="fr"><i><var>vt</var></i><i><var>v</var><sub>s</sub><var>t</var></i></span> = <span class="fr"><i>1</i><i><var>M</var></i></span>, &nbsp; <var>M</var> = <span class="fr"><i><var>v</var><sub>s</sub></i><i><var>v</var></i></span></span></li>
+<li>Sound emitted over a long stretch of the path arrives at a point on the cone all at once: the pressure jumps abruptly, a shock wave. Where the cone sweeps the ground we hear the sonic boom. It is not made once when the aircraft "breaks the sound barrier"; it is dragged along the whole supersonic flight.</li>
+<li><b>Hearing a supersonic plane.</b> A plane flies level at height <var>h</var>, speed <var>v</var><sub>s</sub> = <var>Mv</var>. When it is overhead nothing has been heard yet; the cone reaches the observer when the plane is <var>x</var> = <var>h</var>/tan <var>θ</var> = <var>h</var>√(<var>M</var>² − 1) further on, a time <span class="eq"><var>t</var> = <span class="fr"><i><var>h</var>√(<var>M</var>² − 1)</i><i><var>v</var><sub>s</sub></i></span> = <span class="fr"><i><var>h</var></i><i><var>v</var></i></span>√(1 − 1/<var>M</var>²)</span>after it passed overhead.</li>
+<li>Water waves obey the same kinematics: a boat faster than the surface waves draws a V-shaped bow wave with sin <var>θ</var> = <var>c</var>/<var>v</var><sub>boat</sub>, the two-dimensional Mach cone.</li>
+</ol>
+<div class="side"><h4>After the boom</h4>Two sounds arrive at every instant, emitted at two different points of the path. In general <var>f</var> = <var>f</var><sub>0</sub>/|1 − <var>v</var><sub>r</sub>/<var>v</var>|, with <var>v</var><sub>r</sub> the line-of-sight component at emission.</div>
+</div>
+<div class="ex"><h4>Worked example</h4>
+<p>A plane flies at 396 m s<sup>−1</sup> at constant altitude. The sonic boom reaches an observer on the ground 12.0 s after the plane flies overhead. Find the altitude (<var>v</var> = 330 m s<sup>−1</sup>).</p>
+<details><summary>Solution</summary><div>
+sin <var>θ</var> = 330/396 = 0.833, <var>θ</var> = 56.4°. In 12.0 s the plane moves 396 × 12 = 4752 m beyond the observer, and the cone, trailing at <var>θ</var>, reaches the ground at the observer then: <var>h</var> = 4752 tan 56.4° = 4752 × 1.5076 = 7.16 km.<br>
+Check with step 4: <var>t</var> = (<var>h</var>/<var>v</var>)√(1 − 1/<var>M</var>²) = (7164/330) × 0.5528 = 12.0 s. ✓<br>
+<span class="ans">7.16 km</span>
+</div></details></div>
+</div>
+</section>
+
+<!-- ============ SHEET ============ -->
+<section class="sheet" id="sheet">
+<div class="chead"><div class="no" style="background:#fff;color:var(--ink)">Σ</div><div class="tt"><h2>Formula sheet</h2><small>One page to revise from</small></div></div>
+<table>
+<tr><th>Situation</th><th>Result</th><th>Case</th></tr>
+<tr><td>Observer moving, source at rest</td><td><var>f</var>′ = <var>f</var><sub>0</sub>(<var>v</var> ± <var>v</var><sub>o</sub>)/<var>v</var>; λ unchanged</td><td>1</td></tr>
+<tr><td>Source moving, observer at rest</td><td><var>f</var>′ = <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> ∓ <var>v</var><sub>s</sub>); λ = (<var>v</var> ∓ <var>v</var><sub>s</sub>)/<var>f</var><sub>0</sub></td><td>2</td></tr>
+<tr><td>Both moving</td><td><var>f</var>′ = <var>f</var><sub>0</sub>(<var>v</var> ± <var>v</var><sub>o</sub>)/(<var>v</var> ∓ <var>v</var><sub>s</sub>), upper = towards</td><td>3</td></tr>
+<tr><td>Small speeds</td><td>Δ<var>f</var>/<var>f</var><sub>0</sub> ≈ <var>u</var><sub>rel</sub>/<var>v</var></td><td>3</td></tr>
+<tr><td>Wind <var>w</var> (source → observer)</td><td><var>f</var>′ = <var>f</var><sub>0</sub>(<var>v</var> + <var>w</var> ± <var>v</var><sub>o</sub>)/(<var>v</var> + <var>w</var> ∓ <var>v</var><sub>s</sub>); wind alone: no shift</td><td>4</td></tr>
+<tr><td>Echo of own horn, fixed wall</td><td><var>f</var><sub>0</sub>(<var>v</var> + <var>v</var><sub>c</sub>)/(<var>v</var> − <var>v</var><sub>c</sub>)</td><td>5</td></tr>
+<tr><td>Reflector approaching at <var>u</var> ≪ <var>v</var></td><td>Δ<var>f</var>/<var>f</var><sub>0</sub> ≈ 2<var>u</var>/<var>v</var></td><td>5</td></tr>
+<tr><td>Listener between two identical sources</td><td><var>f</var><sub>b</sub> = 2<var>f</var><sub>0</sub><var>u</var>/<var>v</var></td><td>5</td></tr>
+<tr><td>Motion at an angle</td><td><var>f</var>′ = <var>f</var><sub>0</sub>(<var>v</var> + <var>v</var><sub>o</sub> cos φ)/(<var>v</var> − <var>v</var><sub>s</sub> cos θ)</td><td>6</td></tr>
+<tr><td>Source passing at distance <var>d</var></td><td>plateaus <var>f</var><sub>0</sub>/(1 ∓ <var>u</var>/<var>v</var>); <var>f</var><sub>0</sub> heard <var>d</var>/<var>v</var> late; slope −<var>f</var><sub>0</sub><var>u</var>²/<var>vd</var></td><td>7</td></tr>
+<tr><td>Source on a circle, observer outside</td><td><var>f</var><sub>0</sub>/(1 ∓ <var>u</var>/<var>v</var>) at the tangent points</td><td>8</td></tr>
+<tr><td>Supersonic source</td><td>sin θ = 1/<var>M</var>; boom delay <var>t</var> = (<var>h</var>/<var>v</var>)√(1 − 1/<var>M</var>²)</td><td>9</td></tr>
+</table>
+</section>
+
+<footer>Canvas Classes Live Books, The Doppler Effect. Animations are schematic: speeds are scaled so that the wave pattern is visible.</footer>
+</div>
+
+<script>
+"use strict";
+(function(){var b=document.getElementById("bars"),s="";for(var i=0;i<96;i++){var y=0.5+0.5*Math.sin(i*0.21)*Math.cos(i*0.057)+0.25*Math.sin(i*0.9);s+='<i style="height:'+Math.round(14+120*Math.abs(y)*Math.exp(-Math.pow((i-60)/42,2)))+'px"></i>'}b.innerHTML=s})();
+var $=function(s){return document.querySelector(s)};
+var CASES=[
+ ["c1","Observer runs at a fixed siren","numerator: relative speed","f₀(v ± v₀)/v"],
+ ["c2","Siren drives past","denominator: wavelength","f₀v/(v ∓ vₛ)"],
+ ["c3","Two cars, both moving","both","f₀(v ± v₀)/(v ∓ vₛ)"],
+ ["c4","Wind across the yard","speed and λ together","no shift from wind alone"],
+ ["c5","Echo from a wall","two shifts, then beats","f₀(v + u)/(v − u)"],
+ ["c6","Train at a level crossing","component along line of sight","f₀v/(v − vₛ cos θ)"],
+ ["c7","Train passes a listener","θ sweeps 0 → 180°","smooth f–t step"],
+ ["c8","Whistle on a string","tangent points","f₀/(1 ∓ u/v)"],
+ ["c9","Supersonic jet","source outruns sound","sin θ = 1/M"]];
+var SHORT=["Observer","Source","Both","Wind","Echo","Angle","Passing","Circle","Mach"];
+(function(){var b="",m="";CASES.forEach(function(c,i){b+='<tr><td>'+(i+1)+'</td><td><a href="#'+c[0]+'">'+c[1]+'</a></td><td>'+c[2]+'</td><td>'+c[3]+'</td></tr>';
+ m+='<li><a href="#'+c[0]+'" data-s="'+c[0]+'"><span>'+(i+1)+'</span>'+SHORT[i]+'</a></li>';});
+ m+='<li class="pb"><a href="#sheet" data-s="sheet"><span>Σ</span>Formulas</a></li>';
+ $("#boardBody").innerHTML=b;$("#mapol").innerHTML=m;})();
+if("IntersectionObserver" in window){var mo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){document.querySelectorAll(".map a").forEach(function(a){a.classList.toggle("on",a.dataset.s===e.target.id)})}})},{rootMargin:"-40% 0px -55% 0px"});
+ document.querySelectorAll(".case,.pset,.sheet").forEach(function(s){mo.observe(s)});}
+
+
+document.querySelectorAll("a.recall").forEach(function(a){a.addEventListener("click",function(e){var t=document.querySelector(a.getAttribute("href"));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");setTimeout(function(){t.classList.remove("flash")},4000)})});
+/* ---------- audio ---------- */
+var AC=null,soundOn=false;
+$("#audioToggle").onclick=function(){soundOn=!soundOn;this.textContent="Sound: "+(soundOn?"on":"off");if(soundOn&&!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}};
+function needSound(){if(!soundOn){soundOn=true;$("#audioToggle").textContent="Sound: on";}if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==="suspended")AC.resume();return AC}
+function tone(freqs,dur,start){var ac=needSound();if(!ac)return;var t0=ac.currentTime+(start||0);var g=ac.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(0.12,t0+0.05);g.gain.setValueAtTime(0.12,t0+dur-0.08);g.gain.linearRampToValueAtTime(0,t0+dur);g.connect(ac.destination);
+ freqs.forEach(function(f){var o=ac.createOscillator();o.type="sine";o.frequency.value=f;o.connect(g);o.start(t0);o.stop(t0+dur+0.02)})}
+function glide(curve,dur){var ac=needSound();if(!ac)return;var t0=ac.currentTime+0.05;var o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.setValueCurveAtTime(new Float32Array(curve),t0,dur);
+ g.gain.setValueAtTime(0,t0);var n=40;for(var i=0;i<=n;i++){var s=i/n;var x=(s-0.5)*2;g.gain.linearRampToValueAtTime(0.13*Math.exp(-3*x*x)+0.01,t0+s*dur)}g.gain.linearRampToValueAtTime(0,t0+dur+0.05);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+dur+0.1)}
+
+/* ---------- canvas helpers ---------- */
+function setup(id){var c=document.getElementById(id),W=c.width,H=c.height,r=window.devicePixelRatio||1;c.width=W*r;c.height=H*r;var x=c.getContext("2d");x.scale(r,r);return {c:c,x:x,W:W,H:H}}
+var RED="#ff453a",BLUE="#5aa9ff",INK="#e9ecef",GR="#8b9098";
+function arrow(x,x1,y1,x2,y2,col,w){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w||2.5;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();var a=Math.atan2(y2-y1,x2-x1),L=9;if(Math.hypot(x2-x1,y2-y1)<3)return;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-L*Math.cos(a-0.4),y2-L*Math.sin(a-0.4));x.lineTo(x2-L*Math.cos(a+0.4),y2-L*Math.sin(a+0.4));x.closePath();x.fill()}
+function speaker(x,cx,cy,col){x.fillStyle=col||RED;x.beginPath();x.moveTo(cx-10,cy-7);x.lineTo(cx-3,cy-7);x.lineTo(cx+7,cy-15);x.lineTo(cx+7,cy+15);x.lineTo(cx-3,cy+7);x.lineTo(cx-10,cy+7);x.closePath();x.fill()}
+function person(x,cx,cy,col){x.fillStyle=col||BLUE;x.beginPath();x.arc(cx,cy-16,6,0,7);x.fill();x.fillRect(cx-5,cy-9,10,18)}
+function txt(x,s,px,py,col,sz,al){x.fillStyle=col||INK;x.font=(sz||13)+"px ui-monospace,Menlo,monospace";x.textAlign=al||"left";x.fillText(s,px,py)}
+function f1(n,d){return n.toFixed(d==null?1:d)}
+var scenes=[];
+function loop(t){scenes.forEach(function(s){s(t/1000+6)});requestAnimationFrame(loop)}
+
+/* ---------- 1: observer moving ---------- */
+(function(){var S=setup("cv1"),x=S.x,W=S.W,H=S.H;var V=110,lam=110,ox=W-80,last=null,hits=[],flash=0,count=0,t0=null;
+ var r=$("#r1");function vo(){return +r.value}
+ function upd(){$("#o1").textContent=(vo()>=0?"+":"")+vo().toFixed(2);count=0;hits=[];t0=null}
+ r.oninput=upd;upd();
+ scenes.push(function(t){if(last==null)last=t;var dt=Math.min(0.05,t-last);last=t;if(t0==null)t0=t;
+  var u=vo()*V;var prev=ox;ox-=u*dt;if(ox<160)ox=W-40;if(ox>W-30)ox=170;
+  // crest positions: x = 60 + V*(t - k/f) mod
+  x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);
+  var phase=(V*t)%lam;
+  for(var cx=60+phase;cx<W;cx+=lam){x.strokeStyle="rgba(227,0,15,.75)";x.lineWidth=3;x.beginPath();x.moveTo(cx,40);x.lineTo(cx,H-60);x.stroke()}
+  // detect crossings
+  var pp=(V*(t-dt))%lam;for(var c2=60+pp;c2<W;c2+=lam){var n2=c2+V*dt;if((prev-c2)*(ox-n2)<=0&&Math.abs(prev-ox)<200){flash=1;hits.push(t)}}
+  hits=hits.filter(function(h){return t-h<4});
+  speaker(x,40,H/2-10,RED);txt(x,"S (at rest)",18,H-40,INK,13);
+  // lambda bracket
+  var b1=60+phase+lam,b2=b1+lam;if(b2<W-10){x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.moveTo(b1,H-52);x.lineTo(b2,H-52);x.stroke();txt(x,"λ₀",(b1+b2)/2,H-58,INK,13,"center")}
+  if(flash>0){x.fillStyle="rgba(0,80,180,"+(0.35*flash)+")";x.beginPath();x.arc(ox,H/2-10,30,0,7);x.fill();flash-=dt*3}
+  person(x,ox,H/2,BLUE);arrow(x,ox,H/2+24,ox-vo()*120,H/2+24,BLUE,3);
+  txt(x,"O",ox+10,H/2-24,BLUE,14);
+  var f0=V/lam,theory=f0*(V+u)/V;
+  txt(x,"he meets "+theory.toFixed(2)+" crests per second",18,26,BLUE,14);
+  txt(x,"emitted: "+f0.toFixed(2)+" per s",W-18,26,GR,13,"right");
+  $("#live1").innerHTML="Rate he meets crests: <b>"+theory.toFixed(2)+" per second</b> = <var>f</var><sub>0</sub>(<var>v</var> "+(u>=0?"+":"−")+" |<var>v</var><sub>o</sub>|)/<var>v</var> with <var>f</var><sub>0</sub> = 1 per s. Gap between crests: λ₀, unchanged.";
+ })})();
+
+/* ---------- 2: source moving ---------- */
+(function(){var S=setup("cv2"),x=S.x,W=S.W,H=S.H;var V=80,T=0.45,em=[],sx=60,last=null,nt=0;var r=$("#r2");
+ function vs(){return +r.value}r.oninput=function(){$("#o2").textContent=vs().toFixed(2);em=[];sx=60};r.oninput();
+ scenes.push(function(t){var spd=Math.max(vs()*V,0.001),P=Math.min((W-120)/spd,14),tc=t%P;sx=60+spd*tc;em=[];
+  for(var j=0;j*T<=tc;j++){var e=tc-j*T;em.push([60+spd*e,t-(tc-e)])}em=em.filter(function(e){return (t-e[1])*V<W});
+  x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);var cy=H/2;
+  em.forEach(function(e,i){var R=(t-e[1])*V;x.strokeStyle="rgba(225,232,240,"+Math.max(0.15,0.8-R/W)+")";x.lineWidth=1.6;x.beginPath();x.arc(e[0],cy,R,0,7);x.stroke();x.fillStyle="#5d626a";x.beginPath();x.arc(e[0],cy,2,0,7);x.fill()});
+  speaker(x,sx,cy,RED);arrow(x,sx,cy+28,sx+20+vs()*60,cy+28,RED,3);
+  person(x,W-22,cy+8,BLUE);person(x,22,cy+8,BLUE);
+  var la=V*T*(1-vs()),lb=V*T*(1+vs());
+  txt(x,"λ ahead = (1 − vₛ/v)λ₀ = "+(1-vs()).toFixed(2)+" λ₀",W-14,24,RED,14,"right");
+  txt(x,"λ behind = "+(1+vs()).toFixed(2)+" λ₀",14,24,INK,14);
+  var fa=1/(1-vs()),fb=1/(1+vs());
+  $("#live2").innerHTML="Listener ahead hears <b>"+fa.toFixed(2)+" <var>f</var><sub>0</sub></b>; listener behind hears <b>"+fb.toFixed(2)+" <var>f</var><sub>0</sub></b>";
+ });
+ $("#h2").onclick=function(){var f0=330,a=f0/(1-0.5*vs()),b=f0/(1+0.5*vs());tone([a],1.0,0);tone([b],1.0,1.15)};
+})();
+
+/* ---------- 3: both moving, pressure strip ---------- */
+(function(){var S=setup("cv3"),x=S.x,W=S.W,H=S.H;var rs=$("#r3s"),ro=$("#r3o"),f0=500,v=343;
+ function upd(){var s=+rs.value,o=+ro.value;$("#o3s").textContent=(s>0?"+":"")+s;$("#o3o").textContent=(o>0?"+":"")+o;
+  var f=f0*(v+o)/(v-s);$("#live3").innerHTML="<var>f</var>′ = 500 × ("+v+(o>=0?" + ":" − ")+Math.abs(o)+")/("+v+(s>=0?" − ":" + ")+Math.abs(s)+") = <b>"+f.toFixed(1)+" Hz</b><br>closing speed "+(s+o)+" m s⁻¹ → first-order estimate "+(f0*(1+(s+o)/v)).toFixed(1)+" Hz";return f}
+ rs.oninput=upd;ro.oninput=upd;upd();
+ $("#h3").onclick=function(){var f=upd();tone([f0],0.9,0);tone([f],0.9,1.05)};
+ scenes.push(function(t){var s=+rs.value,o=+ro.value;x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);
+  var Sx=70,Ox=W-70,y0=90,y1=170;
+  // pressure strip: crest spacing proportional to (v - s), moving at v; observer sees them at v+o
+  var lam=46*(v-s)/v,spd=60;
+  for(var px=Sx+12;px<Ox-12;px++){var ph=((px-Sx-spd*t)/lam)*2*Math.PI;var p=0.5+0.5*Math.cos(ph);var g=Math.round(250-p*170);x.fillStyle="rgb("+g+","+g+","+g+")";x.fillRect(px,y0,1,y1-y0)}
+  x.strokeStyle="#5d626a";x.strokeRect(Sx+12,y0,Ox-Sx-24,y1-y0);
+  speaker(x,Sx-8,(y0+y1)/2,RED);person(x,Ox+10,(y0+y1)/2+8,BLUE);
+  if(s!==0)arrow(x,Sx-8,y1+30,Sx-8+s*1.1,y1+30,RED,3);if(o!==0)arrow(x,Ox+10,y1+30,Ox+10-o*1.1,y1+30,BLUE,3);
+  txt(x,"source  vₛ = "+s,Sx-30,y1+60,RED,13);txt(x,"observer  v₀ = "+o,Ox+30,y1+60,BLUE,13,"right");
+  txt(x,"spacing in the air  λ = λ₀(v − vₛ)/v = "+((v-s)/v).toFixed(3)+" λ₀",W/2,40,INK,14,"center");
+  txt(x,"speed past observer = v + v₀ = "+(v+o)+" m s⁻¹",W/2,62,INK,14,"center");
+ })})();
+
+/* ---------- 4: wind ---------- */
+(function(){var S=setup("cv4"),x=S.x,W=S.W,H=S.H;var V=70,T=0.55,em=[],nt=null,last=null,r=$("#r4");var pts=[];for(var i=0;i<90;i++)pts.push([Math.random()*W,Math.random()*H]);
+ function w(){return +r.value}r.oninput=function(){$("#o4").textContent=(w()>=0?"+":"")+w().toFixed(2);em=[]};r.oninput();
+ scenes.push(function(t){if(last==null){last=t;nt=t}var dt=Math.min(0.05,t-last);last=t;var wv=w()*V;var sx=W/2,cy=H/2+10;
+  em=[];var ph=t%T;for(var j=0;j<12;j++){var e=t-ph-j*T;if((t-e)*V<W*0.75)em.push(e)}
+  pts.forEach(function(p){p[0]+=wv*dt;if(p[0]>W)p[0]-=W;if(p[0]<0)p[0]+=W});
+  x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);
+  x.fillStyle="#4a4e55";pts.forEach(function(p){x.fillRect(p[0],p[1],2.4,2.4)});
+  em.forEach(function(e){var a=t-e,R=a*V,cx=sx+wv*a;x.strokeStyle="rgba(225,232,240,"+Math.max(.15,.85-R/W)+")";x.lineWidth=1.6;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke()});
+  speaker(x,sx,cy,RED);person(x,30,cy+8,BLUE);person(x,W-30,cy+8,BLUE);
+  if(Math.abs(wv)>1){for(var k=0;k<3;k++)arrow(x,W/2-60+k*60,30,W/2-60+k*60+w()*90,30,"#8b9098",2)}txt(x,"wind",W/2,18,"#8b9098",12,"center");
+  var lr=1+w(),ll=1-w();
+  txt(x,"λ = "+lr.toFixed(2)+" λ₀ , speed "+lr.toFixed(2)+" v",W-14,H-14,INK,13,"right");txt(x,"λ = "+ll.toFixed(2)+" λ₀ , speed "+ll.toFixed(2)+" v",14,H-14,INK,13);
+  $("#live4").innerHTML="Right listener: speed ÷ spacing = "+lr.toFixed(2)+"<var>v</var> ÷ "+lr.toFixed(2)+"λ₀ = <b><var>f</var><sub>0</sub></b>. Left listener: "+ll.toFixed(2)+"<var>v</var> ÷ "+ll.toFixed(2)+"λ₀ = <b><var>f</var><sub>0</sub></b>.";
+ })})();
+
+/* ---------- 5: echo + beats ---------- */
+(function(){var S=setup("cv5"),x=S.x,W=S.W,H=S.H;var r=$("#r5"),V=90,T=0.5,em=[],nt=null,last=null,sx=150,wall=W-40,v=340,f0=400;
+ function vs(){return +r.value}
+ function fr(){var a=f0*v/(v+vs()),b=f0*v/(v-vs());return [a,b]}
+ r.oninput=function(){$("#o5").textContent=vs().toFixed(2);var q=fr();$("#live5").innerHTML="<var>f</var><sub>0</sub> = 400 Hz, <var>v</var> = 340 m s⁻¹<br>direct: 400 × 340/(340 + "+vs()+") = <b>"+q[0].toFixed(2)+" Hz</b><br>echo: 400 × 340/(340 − "+vs()+") = <b>"+q[1].toFixed(2)+" Hz</b><br>beats: <b>"+(q[1]-q[0]).toFixed(2)+" per second</b> (≈ 2<var>f</var><sub>0</sub><var>v</var><sub>s</sub>/<var>v</var> = "+(2*f0*vs()/v).toFixed(2)+")"};r.oninput();
+ $("#h5").onclick=function(){var q=fr();tone([q[0],q[1]],3.0,0)};
+ scenes.push(function(t){if(last==null){last=t;nt=t}var dt=Math.min(0.05,t-last);last=t;var vsim=Math.max(vs()/6*0.45*V,0.001),P=Math.min((wall-270)/vsim,14),tc=t%P;sx=150+vsim*tc;em=[];
+  for(var j=0;j*T<=tc;j++){var e=tc-j*T;if((tc-e)*V<1.6*W)em.push([150+vsim*e,t-(tc-e)])}
+  x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);var cy=110;
+  x.save();x.beginPath();x.rect(0,0,wall,220);x.clip();
+  em.forEach(function(e){var R=(t-e[1])*V;x.strokeStyle="rgba(225,232,240,.55)";x.lineWidth=1.4;x.setLineDash([]);x.beginPath();x.arc(e[0],cy,R,0,7);x.stroke();
+   var ix=2*wall-e[0];if(R>ix-wall){x.strokeStyle="rgba(0,80,180,.6)";x.setLineDash([5,4]);x.beginPath();x.arc(ix,cy,R,0,7);x.stroke()}});
+  x.restore();x.setLineDash([]);
+  x.fillStyle="#7a7f87";x.fillRect(wall,20,14,190);for(var k=0;k<10;k++){x.strokeStyle="#6a6f77";x.beginPath();x.moveTo(wall+14,24+k*19);x.lineTo(wall+24,14+k*19);x.stroke()}
+  speaker(x,sx,cy,RED);arrow(x,sx,cy+30,sx+30,cy+30,RED,3);person(x,40,cy+8,BLUE);
+  txt(x,"listener",20,cy+40,BLUE,12);txt(x,"wall",wall-4,214,INK,12,"right");
+  // scope
+  var y0=240,hh=40,q=fr(),sc=8;// time window of 1.2 s scaled; show 5 Hz-ish carrier
+  x.strokeStyle="#33363c";x.beginPath();x.moveTo(0,y0-6);x.lineTo(W,y0-6);x.stroke();
+  var bf=q[1]-q[0];var tw=1.5;
+  function wave(yc,amp,fn,col,lw){x.strokeStyle=col;x.lineWidth=lw;x.beginPath();for(var px=10;px<W-10;px++){var tt=t*0.25+(px/W)*tw;var y=yc-amp*fn(tt);px==10?x.moveTo(px,y):x.lineTo(px,y)}x.stroke()}
+  var car=14;
+  wave(y0+18,12,function(tt){return Math.sin(2*Math.PI*car*tt)},RED,1.2);
+  wave(y0+50,12,function(tt){return Math.sin(2*Math.PI*(car+bf)*tt)},BLUE,1.2);
+  wave(y0+102,26,function(tt){return 0.5*(Math.sin(2*Math.PI*car*tt)+Math.sin(2*Math.PI*(car+bf)*tt))},INK,1.4);
+  x.strokeStyle="rgba(227,0,15,.5)";x.setLineDash([4,3]);x.beginPath();for(var px=10;px<W-10;px++){var tt=t*0.25+(px/W)*tw;var e=26*Math.abs(Math.cos(Math.PI*bf*tt));px==10?x.moveTo(px,y0+102-e):x.lineTo(px,y0+102-e)}x.stroke();x.setLineDash([]);
+  txt(x,"direct",W-12,y0+14,RED,11,"right");txt(x,"echo",W-12,y0+46,BLUE,11,"right");txt(x,"sum (envelope = beats, carrier slowed down for display)",12,H-6,INK,11);
+ })})();
+
+/* ---------- 6: angle ---------- */
+(function(){var S=setup("cv6"),x=S.x,W=S.W,H=S.H;var r=$("#r6"),play=false,last=null;var sc=1.0,ox=W/2,ry=120,carY=ry+20*5;var vs=55,v=343,f0=289;
+ $("#p6").onclick=function(){play=!play;this.textContent=play?"Pause":"Play"};
+ function upd(){var p=+r.value;$("#o6").textContent=(p<0?Math.abs(p)/5+" m W":p>0?p/5+" m E":"at crossing");}r.oninput=upd;upd();
+ scenes.push(function(t){if(last==null)last=t;var dt=Math.min(.05,t-last);last=t;if(play){var p=+r.value+dt*55;if(p>300)p=-300;r.value=p;upd()}
+  var px=+r.value;// px pixels: 5 px per metre
+  x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);
+  x.fillStyle="#24262b";x.fillRect(0,ry-14,W,28);x.strokeStyle="#8b9098";x.lineWidth=1;for(var k=0;k<W;k+=14){x.beginPath();x.moveTo(k,ry-14);x.lineTo(k,ry+14);x.stroke()}
+  x.fillStyle="#24262b";x.fillRect(ox-12,0,24,H);txt(x,"crossing",ox+16,16,"#8b9098",12);
+  var tx=ox+px,ty=ry;x.fillStyle=RED;x.fillRect(tx-26,ty-9,52,18);txt(x,"train →",tx,ty-16,RED,12,"center");
+  var cx=ox,cy=carY;x.fillStyle=BLUE;x.fillRect(cx-10,cy-6,20,12);txt(x,"car (20 m S)",cx+16,cy+18,BLUE,12);
+  var dx=cx-tx,dy=cy-ty,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;var cos=(dx>0?1:-1)*Math.abs(ux);cos=ux;// velocity +x
+  x.strokeStyle="#5d626a";x.setLineDash([5,4]);x.beginPath();x.moveTo(tx,ty);x.lineTo(cx,cy);x.stroke();x.setLineDash([]);
+  var L=110;arrow(x,tx,ty,tx+L,ty,INK,2.5);txt(x,"vₛ",tx+L+6,ty+4,INK,13);
+  var comp=L*cos;arrow(x,tx,ty,tx+comp*ux,ty+comp*uy,RED,4);
+  var perp=[L-comp*ux,-comp*uy];arrow(x,tx+comp*ux,ty+comp*uy,tx+L,ty,GR,2);
+  var th=Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI;var f=f0*v/(v-vs*cos);
+  txt(x,"θ = "+th.toFixed(0)+"°   cos θ = "+cos.toFixed(2)+"   component towards car = "+(vs*cos).toFixed(1)+" m s⁻¹",14,H-36,INK,14);
+  txt(x,"heard (for sound emitted here): "+f.toFixed(1)+" Hz",14,H-14,RED,15);
+  $("#live6").innerHTML="<var>f</var>′ = 289 × 343/(343 − 55 × "+cos.toFixed(2)+") = <b>"+f.toFixed(1)+" Hz</b>"+(Math.abs(px+100)<3?" &nbsp;← the worked example (20 m west)":"");
+ })})();
+
+/* ---------- 7: passing, f-t graph ---------- */
+(function(){var S=setup("cv7"),x=S.x,W=S.W,H=S.H;var r=$("#r7"),u=20,v=340,f0=1000,X0=-400,DUR=40;var last=null,te=0,trace=[];
+ function d(){return +r.value}
+ function heard(tr){// solve tr = te + sqrt((u te)^2+d^2)/v for te by bisection
+  var a=-200,b=tr;for(var i=0;i<60;i++){var m=(a+b)/2;var g=m+Math.hypot(u*m,d())/v-tr;if(g>0)b=m;else a=m}var m=(a+b)/2;var xs=u*m;var c=-xs/Math.hypot(xs,d());return {te:m,x:xs,f:f0/(1-u/v*c)}}
+ r.oninput=function(){$("#o7").textContent=d();trace=[];te=-20};r.oninput();
+ $("#h7").onclick=function(){var c=[];for(var i=0;i<=200;i++){var tr=-15+i*30/200;c.push(heard(tr).f*0.44)}glide(c,5)};
+ scenes.push(function(t){if(last==null)last=t;var dt=Math.min(.05,t-last);last=t;te=((t*4)%40)-20;var tr=te,h=heard(tr);trace=[];for(var q=-20;q<=tr;q+=0.2)trace.push([q,heard(q).f]);trace.push([tr,h.f]);
+  x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);
+  // top scene
+  var ty=50,sc=W/800;x.fillStyle="#24262b";x.fillRect(0,ty-10,W,20);
+  var oxp=W/2,oy=ty+Math.min(110,d()*0.55);person(x,oxp,oy+8,BLUE);x.strokeStyle="#4a4e55";x.setLineDash([3,3]);x.beginPath();x.moveTo(oxp,ty);x.lineTo(oxp,oy-10);x.stroke();x.setLineDash([]);txt(x,"d = "+d()+" m",oxp+8,(ty+oy)/2,INK,12);
+  var trx=oxp+h.x*sc;// position of the source at emission of the sound now heard
+  var nowx=oxp+u*tr*sc;x.fillStyle=RED;x.fillRect(nowx-20,ty-8,40,16);x.globalAlpha=.35;x.fillRect(trx-20,ty-8,40,16);x.globalAlpha=1;
+  x.strokeStyle="rgba(227,0,15,.5)";x.beginPath();x.moveTo(trx,ty);x.lineTo(oxp,oy-10);x.stroke();
+  txt(x,"faded: where it was when it emitted what you hear now",12,22,GR,11);
+  // graph
+  var gx=60,gy=190,gw=W-90,gh=190,fmin=930,fmax=1075;function X(tt){return gx+(tt+20)/40*gw}function Y(f){return gy+gh-(f-fmin)/(fmax-fmin)*gh}
+  x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+gh);x.lineTo(gx+gw,gy+gh);x.stroke();
+  [944.4,1000,1062.5].forEach(function(f){x.strokeStyle="#33363c";x.setLineDash([4,4]);x.beginPath();x.moveTo(gx,Y(f));x.lineTo(gx+gw,Y(f));x.stroke();x.setLineDash([]);txt(x,f.toFixed(1),gx-6,Y(f)+4,GR,11,"right")});
+  x.strokeStyle="#33363c";x.beginPath();x.moveTo(X(0),gy);x.lineTo(X(0),gy+gh);x.stroke();txt(x,"t = 0 (closest)",X(0)+4,gy+12,GR,11);
+  x.strokeStyle=RED;x.lineWidth=2.5;x.beginPath();trace.forEach(function(p,i){i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))});x.stroke();
+  x.fillStyle=RED;x.beginPath();x.arc(X(tr),Y(h.f),4,0,7);x.fill();
+  txt(x,"heard frequency (Hz) against time heard (s), −20 to 20 s",gx,gy-8,INK,12);
+  var t0=d()/v;x.fillStyle=BLUE;x.beginPath();x.arc(X(t0),Y(1000),4,0,7);x.fill();txt(x,"f₀ heard at d/v = "+t0.toFixed(2)+" s",X(t0)+8,Y(1000)-6,BLUE,11);
+  $("#live7").innerHTML="Now hearing <b>"+h.f.toFixed(1)+" Hz</b> at <var>t</var> = "+tr.toFixed(1)+" s<br>central slope −<var>f</var><sub>0</sub><var>u</var>²/<var>vd</var> = <b>"+(-f0*u*u/(v*d())).toFixed(1)+" Hz s⁻¹</b>";
+ })})();
+
+/* ---------- 8: circle ---------- */
+(function(){var S=setup("cv8"),x=S.x,W=S.W,H=S.H;var r=$("#r8"),k=0.25,R=80,cx=130,cy=H/2,hist=[];
+ function D(){return +r.value}r.oninput=function(){$("#o8").textContent=D().toFixed(1);hist=[]};r.oninput();
+ scenes.push(function(t){var om=0.8,ph=om*t;x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);
+  var Dp=Math.min(D()*R,cx+200),ox=cx+D()*R,oy=cy;var sc=1;if(ox>380){sc=(380-cx)/(D()*R)}var Rr=R*sc,oxx=cx+D()*Rr;
+  x.strokeStyle="#5d626a";x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,Rr,0,7);x.stroke();
+  var al=Math.acos(1/D());// tangent points at angles ±al from +x
+  [al,-al].forEach(function(a){var px=cx+Rr*Math.cos(a),py=cy-Rr*Math.sin(a);x.strokeStyle="#4a4e55";x.setLineDash([4,4]);x.beginPath();x.moveTo(oxx,oy);x.lineTo(px,py);x.stroke();x.setLineDash([])});
+  var sx=cx+Rr*Math.cos(ph),sy=cy-Rr*Math.sin(ph);// counterclockwise, velocity
+  var vx=-Math.sin(ph),vy=-Math.cos(ph);var lx=oxx-sx,ly=oy-sy,l=Math.hypot(lx,ly);var c=(vx*lx+vy*ly)/l;var f=1/(1-k*c);
+  arrow(x,sx,sy,sx+vx*40,sy+vy*40,INK,2);arrow(x,sx,sy,sx+c*40*lx/l,sy+c*40*ly/l,RED,3.5);
+  speaker(x,sx,sy,RED);person(x,oxx,oy+8,BLUE);x.fillStyle="#6a6f77";x.beginPath();x.arc(cx,cy,3,0,7);x.fill();
+  hist=[];for(var q=12;q>=0;q-=0.05){var p2=om*(t-q),vx2=-Math.sin(p2),vy2=-Math.cos(p2),sx2=cx+Rr*Math.cos(p2),sy2=cy-Rr*Math.sin(p2),lx2=oxx-sx2,ly2=oy-sy2,l2=Math.hypot(lx2,ly2);hist.push([t-q,1/(1-k*(vx2*lx2+vy2*ly2)/l2)])}
+  var gx=400,gw=W-420,gy=60,gh=220,fm=1/(1+k),fM=1/(1-k);function Y(v){return gy+gh-(v-fm+0.05)/(fM-fm+0.1)*gh}
+  x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+gh);x.lineTo(gx+gw,gy+gh);x.stroke();
+  [[fM,"f₀/(1−u/v)"],[1,"f₀"],[fm,"f₀/(1+u/v)"]].forEach(function(q){x.strokeStyle="#33363c";x.beginPath();x.moveTo(gx,Y(q[0]));x.lineTo(gx+gw,Y(q[0]));x.stroke();txt(x,q[1],gx+gw,Y(q[0])-4,GR,11,"right")});
+  x.strokeStyle=RED;x.lineWidth=2;x.beginPath();hist.forEach(function(h,i){var X=gx+gw-(t-h[0])/12*gw;i?x.lineTo(X,Y(h[1])):x.moveTo(X,Y(h[1]))});x.stroke();
+  txt(x,"f / f₀ against emission time",gx,gy-10,INK,12);
+  $("#live8").innerHTML="Now: component towards listener = <b>"+c.toFixed(2)+" <var>u</var></b>, <var>f</var> = <b>"+f.toFixed(3)+" <var>f</var><sub>0</sub></b><br>Extremes "+fM.toFixed(3)+" and "+fm.toFixed(3)+" <var>f</var><sub>0</sub> at the tangent points; near arc 2α = "+(2*al*180/Math.PI).toFixed(0)+"°.";
+ })})();
+
+/* ---------- 9: Mach ---------- */
+(function(){var S=setup("cv9"),x=S.x,W=S.W,H=S.H;var r=$("#r9"),V=55;
+ function M(){return +r.value}r.oninput=function(){$("#o9").textContent=M().toFixed(2)};r.oninput();
+ scenes.push(function(t){x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);var cy=H/2,m=M(),vs=m*V;var per=(W-260)/vs;var tt=t%per;var sx=200+vs*tt;
+  for(var k=0;k<14;k++){var a=k*0.45;var ex=sx-vs*a;var R=V*a;x.strokeStyle="rgba(225,232,240,.6)";x.lineWidth=1.3;x.beginPath();x.arc(ex,cy,R,0,7);x.stroke()}
+  if(m>1){var th=Math.asin(1/m),L=13*0.45*vs*Math.cos(th);x.strokeStyle=RED;x.lineWidth=2.5;x.beginPath();x.moveTo(sx,cy);x.lineTo(sx-L*Math.cos(th),cy-L*Math.sin(th));x.moveTo(sx,cy);x.lineTo(sx-L*Math.cos(th),cy+L*Math.sin(th));x.stroke();
+   txt(x,"θ = "+(th*180/Math.PI).toFixed(1)+"°",sx-70,cy-6,RED,13)}
+  x.fillStyle=INK;x.beginPath();x.moveTo(sx+12,cy);x.lineTo(sx-10,cy-7);x.lineTo(sx-10,cy+7);x.fill();
+  $("#live9").innerHTML=m>1?"sin θ = 1/<var>M</var> = "+(1/m).toFixed(3)+", θ = <b>"+(Math.asin(1/m)*180/Math.PI).toFixed(1)+"°</b><br>boom delay after overhead: <var>t</var> = (<var>h</var>/<var>v</var>) × "+Math.sqrt(1-1/(m*m)).toFixed(3):m===1?"<var>M</var> = 1: every crest touches at the nose; θ = 90°.":"Subsonic: ahead, λ = (1 − <var>M</var>)λ₀ = "+(1-m).toFixed(2)+"λ₀; no cone.";
+ })})();
+/* ---------- figure interactions (tap, drag, snap, predict) ---------- */
+(function(){var DPR=window.devicePixelRatio||1,OV=[];
+ function cv(n){return document.getElementById("cv"+n)}
+ function cpos(c,e){var r=c.getBoundingClientRect();return [(e.clientX-r.left)*(c.width/DPR)/r.width,(e.clientY-r.top)*(c.height/DPR)/r.height]}
+ function setR(id,v){var r=$("#"+id);r.value=v;if(r.oninput)r.oninput()}
+ function hideR(id,hint){var r=$("#"+id),l=r.closest("label");l.style.display="none";if(hint&&!l.parentNode.querySelector(".fighint")){var s=document.createElement("span");s.className="fighint";s.style.cssText="font-size:13px;color:#cfd3d8";s.textContent=hint;l.parentNode.insertBefore(s,l)}}
+ function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+ function chips(x,items,X,Y,on){var bx=[],px=X;x.font="12px ui-monospace,Menlo,monospace";items.forEach(function(it){var w=x.measureText(it[0]).width+18,s=on(it[1]);rr(x,px,Y,w,22,11);x.fillStyle=s?"#e9ecef":"#2b2d32";x.fill();x.strokeStyle="#5d626a";x.lineWidth=1;x.stroke();x.fillStyle=s?"#121316":"#d6d9de";x.textAlign="left";x.fillText(it[0],px+9,Y+15);bx.push({x:px,y:Y,w:w,h:22,v:it[1]});px+=w+6});return bx}
+ function hit(b,p){return p[0]>=b.x&&p[0]<=b.x+b.w&&p[1]>=b.y&&p[1]<=b.y+b.h}
+ function hitAny(bs,p){for(var i=0;i<bs.length;i++)if(hit(bs[i],p))return bs[i];return null}
+ function dot(x,a,b,on){x.fillStyle=on?"#e9ecef":"rgba(233,236,239,.25)";x.strokeStyle="#e9ecef";x.lineWidth=1.5;x.beginPath();x.arc(a,b,7,0,7);x.fill();x.stroke()}
+ function bubble(x,s,a,b,col){x.font="13px ui-monospace,Menlo,monospace";var w=x.measureText(s).width+16;var L=Math.max(4,Math.min(a-w/2,x.canvas.width/DPR-w-4));rr(x,L,b-20,w,26,6);x.fillStyle="#060607";x.fill();x.strokeStyle=col||"#5d626a";x.stroke();x.fillStyle=col||INK;x.textAlign="left";x.fillText(s,L+8,b-2)}
+ /* predict helper: pending question drawn over a band of the figure */
+ function Predict(opts,answerFn){var P={pending:false,guess:null,res:null,until:0,boxes:[]};
+  P.ask=function(){P.pending=true;P.guess=null};
+  P.draw=function(x,W,band,q,t){if(P.pending){x.fillStyle="#121316";x.fillRect(band[0],band[1],band[2],band[3]);x.fillStyle=INK;x.font="14px ui-monospace,Menlo,monospace";x.textAlign="left";x.fillText(q,band[0]+12,band[1]+20);P.boxes=chips(x,opts,band[0]+12,band[1]+30,function(){return false})}
+   else if(P.res&&t<P.until){bubble(x,P.res[0],W/2,band[1]+band[3]-4,P.res[1]?"#30d158":"#ff9f0a")}};
+  P.click=function(p,t){if(!P.pending)return false;var b=hitAny(P.boxes,p);if(!b)return true;P.pending=false;var a=answerFn();P.res=b.v===a?["You said "+b.v+". Right.",1]:["You said "+b.v+". It is "+a+".",0];P.until=t+4;if(P.onreveal)P.onreveal();return true};
+  return P}
+ var NOW=0;
+ function on(n,fn){var c=cv(n);c.style.cursor="pointer";c.addEventListener("pointerdown",function(e){fn(cpos(c,e),e)})}
+ function drag(n,start,move){var c=cv(n),d=false;c.style.touchAction="none";c.addEventListener("pointerdown",function(e){if(start(cpos(c,e))){d=true;c.setPointerCapture(e.pointerId)}});c.addEventListener("pointermove",function(e){if(d)move(cpos(c,e))});c.addEventListener("pointerup",function(){d=false})}
+
+ /* 1: observer speed, standard cases + predict */
+ (function(){var c=cv(1),x=c.getContext("2d"),W=660,H=300,bx=[];hideR("r1","Pick what the observer does, guess, then watch");
+  var P=Predict([["more","more"],["exactly 1","exactly 1"],["fewer","fewer"]],function(){var u=+$("#r1").value;return u>0?"more":u<0?"fewer":"exactly 1"});
+  var C=[["stands still",0],["walks towards",0.2],["runs towards",0.5],["runs away",-0.4]];
+  OV[0]=function(t){bx=chips(x,C,130,H-34,function(v){return Math.abs(+$("#r1").value-v)<1e-6});
+   P.draw(x,W,[0,0,W,44],"More or fewer than 1 crest per second?",t);if(P.pending)$("#live1").textContent="Make your guess on the picture first."};
+  on(1,function(p){if(P.click(p,NOW))return;var b=hitAny(bx,p);if(b){setR("r1",b.v);P.ask()}})})();
+
+ /* 2: click a point on the wavefronts to read the pitch there */
+ (function(){var c=cv(2),x=c.getContext("2d"),W=660,H=330,V=80,pt=null;
+  OV[1]=function(t){var vs=+$("#r2").value,spd=Math.max(vs*V,0.001),Pp=Math.min((W-120)/spd,14),tc=t%Pp,cy=H/2;
+   txt(x,"click anywhere on the waves to read the pitch heard there",W/2,H-10,GR,12,"center");
+   if(!pt)return;var lo=0,hi=tc,g=function(a){return Math.hypot(pt[0]-(60+spd*(tc-a)),pt[1]-cy)-V*a};
+   if(g(tc)>0){dot(x,pt[0],pt[1],true);bubble(x,"no sound has reached here yet",pt[0],pt[1]-12);return}
+   for(var i=0;i<40;i++){var m=(lo+hi)/2;if(g(m)>0)lo=m;else hi=m}var ex=60+spd*(tc-lo),d=Math.hypot(pt[0]-ex,pt[1]-cy)||1,cs=(pt[0]-ex)/d,f=1/(1-vs*cs);
+   x.strokeStyle="rgba(255,69,58,.6)";x.setLineDash([4,4]);x.beginPath();x.moveTo(ex,cy);x.lineTo(pt[0],pt[1]);x.stroke();x.setLineDash([]);x.fillStyle=RED;x.beginPath();x.arc(ex,cy,3,0,7);x.fill();
+   dot(x,pt[0],pt[1],true);bubble(x,"here: "+f.toFixed(2)+" f₀ "+(f>1.005?"(higher)":f<0.995?"(lower)":"(same)"),pt[0],pt[1]-12,f>1.005?RED:f<0.995?BLUE:INK)};
+  on(2,function(p){pt=p})})();
+
+ /* 3: drag the arrows to build the case; predict before hearing */
+ (function(){var c=cv(3),x=c.getContext("2d"),W=660,H=260,Sx=62,Ox=W-60,Y=200,which=null;hideR("r3s","Drag the arrows under the car and the listener");hideR("r3o");
+  var P=Predict([["higher","higher"],["the same","the same"],["lower","lower"]],function(){var s=+$("#r3s").value,o=+$("#r3o").value;return s+o>0?"higher":s+o<0?"lower":"the same"});
+  P.onreveal=function(){$("#r3s").oninput();var f=500*(343+(+$("#r3o").value))/(343-(+$("#r3s").value));tone([500],0.9,0);tone([f],0.9,1.05)};
+  OV[2]=function(t){var s=+$("#r3s").value,o=+$("#r3o").value;dot(x,Sx+s*1.1,Y,which==="s");dot(x,Ox-o*1.1,Y,which==="o");
+   txt(x,"drag the dots: speeds snap to 0, 10, 20 … 60 m s⁻¹",W/2,H-6,GR,12,"center");
+   P.draw(x,W,[0,0,W,78],"Will the listener hear higher or lower than 500 Hz?",t);if(P.pending)$("#live3").textContent="Make your guess on the picture first."};
+  drag(3,function(p){if(P.click(p,NOW))return false;var s=+$("#r3s").value,o=+$("#r3o").value;
+    if(Math.abs(p[1]-Y)<22&&Math.abs(p[0]-Sx)<80){which="s";return true}if(Math.abs(p[1]-Y)<22&&Math.abs(p[0]-Ox)<80){which="o";return true}return false},
+   function(p){var v;if(which==="s"){v=Math.round((p[0]-Sx)/1.1/10)*10;setR("r3s",Math.max(-60,Math.min(60,v)))}else{v=Math.round((Ox-p[0])/1.1/10)*10;setR("r3o",Math.max(-60,Math.min(60,v)))}});
+  cv(3).addEventListener("pointerup",function(){which=null});
+  $("#h3").onclick=function(){P.ask()}})();
+
+ /* 4: wind chips on the figure; tap a listener */
+ (function(){var c=cv(4),x=c.getContext("2d"),W=660,H=330,bx=[],sel=null,until=0;hideR("r4","Choose the wind, then tap a listener");
+  OV[3]=function(t){var cy=H/2+10;bx=chips(x,[["wind to the left",-0.3],["calm",0],["wind to the right",0.3]],10,8,function(v){return Math.abs(+$("#r4").value-v)<1e-6});
+   dot(x,30,cy-34,sel==="L");dot(x,W-30,cy-34,sel==="R");
+   if(sel&&t<until){var w=+$("#r4").value,k=sel==="R"?1+w:1-w;bubble(x,"speed "+k.toFixed(2)+" v, gap "+k.toFixed(2)+" λ₀: still f₀",sel==="R"?W-190:190,cy-50,"#30d158")}};
+  on(4,function(p){var b=hitAny(bx,p);if(b){setR("r4",b.v);return}var cy=H/2+10;if(Math.hypot(p[0]-30,p[1]-cy+20)<30){sel="L";until=NOW+5}else if(Math.hypot(p[0]-W+30,p[1]-cy+20)<30){sel="R";until=NOW+5}})})();
+
+ /* 5: echo, standard speeds; tap listener or wall to hear each part */
+ (function(){var c=cv(5),x=c.getContext("2d"),W=660,H=380,bx=[];hideR("r5","Pick a speed; tap the listener or the wall to hear each sound alone");
+  OV[4]=function(t){bx=chips(x,[["0.5 m s⁻¹",0.5],["1",1],["2",2],["4",4],["6",6]],250,8,function(v){return Math.abs(+$("#r5").value-v)<1e-6});dot(x,40,72,false);dot(x,W-33,8+14,false);txt(x,"tap",54,76,GR,11);txt(x,"tap",W-46,26,GR,11,"right")};
+  on(5,function(p){var b=hitAny(bx,p);if(b){setR("r5",b.v);return}var v=340,s=+$("#r5").value;if(Math.hypot(p[0]-40,p[1]-95)<35)tone([400*v/(v+s)],1.2,0);else if(p[0]>W-60&&p[1]<215)tone([400*v/(v-s)],1.2,0)})})();
+
+ /* 6: drag the train; snaps every 10 m */
+ (function(){var c=cv(6),x=c.getContext("2d"),W=660,ox=W/2;hideR("r6","Drag the train along the track, or press Play");
+  OV[5]=function(t){var p=+$("#r6").value;txt(x,"drag the train: it stops every 10 m",14,300,GR,12);var tk=[-300,-200,-100,0,100,200,300];tk.forEach(function(k){x.fillStyle=k===-100?"#ff9f0a":"#5d626a";x.fillRect(ox+k-1,140,2,8)});txt(x,"worked example",ox-100,160,"#ff9f0a",11,"center")};
+  drag(6,function(p){var tx=ox+(+$("#r6").value);if(Math.abs(p[0]-tx)<40&&Math.abs(p[1]-120)<26){if($("#p6").textContent==="Pause")$("#p6").click();return true}return false},
+   function(p){var v=Math.round((p[0]-ox)/50)*50;setR("r6",Math.max(-300,Math.min(300,v)))})})();
+
+ /* 7: drag the listener to standard distances; click the graph to measure */
+ (function(){var c=cv(7),x=c.getContext("2d"),W=660,H=420,D=[10,25,50,100,200],m=null,u=20,v=340,f0=1000;hideR("r7","Drag the listener nearer or farther; click the graph to read a value");
+  function heardAt(tr,d){var a=-200,b=tr;for(var i=0;i<60;i++){var q=(a+b)/2;if(q+Math.hypot(u*q,d)/v-tr>0)b=q;else a=q}var xs=u*(a+b)/2;return f0/(1+u/v*xs/Math.hypot(xs,d))}
+  OV[6]=function(t){var d=+$("#r7").value,oy=50+Math.min(110,d*0.55);dot(x,W/2,oy-34,true);txt(x,"drag",W/2-12,oy-30,GR,11,"right");
+   if(m){var gx=60,gy=190,gw=W-90,gh=190,X=gx+(m+20)/40*gw,f=heardAt(m,d),Y=gy+gh-(f-930)/145*gh;x.strokeStyle="#ff9f0a";x.setLineDash([3,3]);x.beginPath();x.moveTo(X,gy);x.lineTo(X,gy+gh);x.stroke();x.setLineDash([]);x.fillStyle="#ff9f0a";x.beginPath();x.arc(X,Y,4,0,7);x.fill();bubble(x,"t = "+m.toFixed(1)+" s: "+f.toFixed(1)+" Hz",X,Y-10,"#ff9f0a")}};
+  drag(7,function(p){var d=+$("#r7").value,oy=50+Math.min(110,d*0.55);if(Math.abs(p[0]-W/2)<30&&p[1]>oy-50&&p[1]<oy+25)return true;
+    if(p[1]>190&&p[1]<380&&p[0]>60&&p[0]<W-30){m=Math.round(((p[0]-60)/(W-90)*40-20)*2)/2;return false}return false},
+   function(p){var best=D[0];D.forEach(function(d){if(Math.abs(50+Math.min(110,d*0.55)-p[1])<Math.abs(50+Math.min(110,best*0.55)-p[1]))best=d});setR("r7",best)})})();
+
+ /* 8: hotspot dots on the circle; standard listener distances */
+ (function(){var c=cv(8),x=c.getContext("2d"),W=660,H=340,R=80,cx=130,cy=H/2,sel=null,bx=[],hs=[];hideR("r8","Tap a dot on the circle; pick how far the listener stands");
+  OV[7]=function(t){var D=+$("#r8").value,sc=cx+D*R>380?(380-cx)/(D*R):1,Rr=R*sc,ox=cx+D*Rr,al=Math.acos(1/D);
+   bx=chips(x,[["D = 1.5R",1.5],["2R",2],["3R",3],["4R",4]],10,8,function(v){return Math.abs(+$("#r8").value-v)<1e-6});
+   hs=[["nearest",0],["upper tangent",al],["farthest",Math.PI],["lower tangent",-al]].map(function(h){return {n:h[0],a:h[1],x:cx+Rr*Math.cos(h[1]),y:cy-Rr*Math.sin(h[1])}});
+   hs.forEach(function(h){dot(x,h.x,h.y,sel===h.n)});
+   if(sel)hs.forEach(function(h){if(h.n!==sel)return;var vx=-Math.sin(h.a),vy=-Math.cos(h.a),lx=ox-h.x,ly=cy-h.y,l=Math.hypot(lx,ly),k=(vx*lx+vy*ly)/l,f=1/(1-0.25*k);
+    bubble(x,h.n+": "+f.toFixed(3)+" f₀"+(Math.abs(k)<0.01?" (moving across)":k>0?" (coming towards)":" (going away)"),Math.min(h.x+40,300),h.y<cy?h.y-14:h.y+34,"#ff9f0a")})};
+  on(8,function(p){var b=hitAny(bx,p);if(b){setR("r8",b.v);return}hs.forEach(function(h){if(Math.hypot(p[0]-h.x,p[1]-h.y)<14)sel=h.n})})})();
+
+ /* 9: Mach number cases; predict the cone */
+ (function(){var c=cv(9),x=c.getContext("2d"),W=660,H=330,bx=[];hideR("r9","Pick a speed, guess whether a cone forms, then see");
+  var P=Predict([["yes, a cone","yes, a cone"],["no cone","no cone"]],function(){return +$("#r9").value>1?"yes, a cone":"no cone"});
+  OV[8]=function(t){if(P.pending){x.fillStyle="#121316";x.fillRect(0,0,W,H)}
+   bx=chips(x,[["M = 0.5",0.5],["1",1],["1.5",1.5],["2",2],["3",3]],10,H-32,function(v){return Math.abs(+$("#r9").value-v)<1e-6});
+   P.draw(x,W,[0,0,W,70],"At M = "+(+$("#r9").value)+", will the crests pile into a cone?",t);if(P.pending)$("#live9").textContent="Make your guess on the picture first."};
+  on(9,function(p){if(P.click(p,NOW))return;var b=hitAny(bx,p);if(b){setR("r9",b.v);P.ask()}})})();
+
+ scenes.forEach(function(s,i){if(OV[i])scenes[i]=function(t){NOW=t;s(t);OV[i](t)}});
+})();
+requestAnimationFrame(loop);
+
+/* ---------- quick checks ---------- */
+document.querySelectorAll(".check").forEach(function(c){var ans=+c.dataset.ans;var bs=c.querySelectorAll(".opts button");bs.forEach(function(b,i){b.onclick=function(){if(i===ans){b.className="ok";c.querySelector(".fb").innerHTML=c.dataset.why||"Right."}else{b.className="no";c.querySelector(".fb").textContent="Not that one; try again."}}})});
+(function(){var w=document.querySelectorAll(".check");
+ w[0].dataset.why="Right. (3<var>f</var> − 0.6<var>f</var>)/3<var>f</var> = 2.4/3 = 0.8.";
+ w[1].dataset.why="Right. A head wind lowers the sound speed to 327.7 m s⁻¹: 525 × (327.7 + 34.2)/(327.7 − 34.2) = 647 Hz. The tail wind (358.3) gives 636 Hz.";
+ w[2].dataset.why="Right. The velocity is always perpendicular to the radius, which is the line of sight: no component, no shift.";})();
+
+/* ---------- problems ---------- */
+var P=[
+{c:"c2",l:1,tag:"JEE Main 2023",q:"A train blowing a whistle of frequency 320 Hz approaches an observer standing on the platform at a speed of 66 m s⁻¹. The frequency observed (speed of sound 330 m s⁻¹) is ____ Hz.",a:400,s:"Source approaching a stationary observer: <var>f</var>′ = 320 × 330/(330 − 66) = 320 × 330/264 = 400 Hz."},
+{c:"c2",l:1,tag:"JEE Main 2019",q:"A source of sound moves at 50 m s⁻¹ towards a stationary observer, who measures 1000 Hz. What frequency does he measure after it passes and moves away? (<var>v</var> = 350 m s⁻¹)",o:["750 Hz","857 Hz","807 Hz","1143 Hz"],a:0,s:"<var>f</var><sub>a</sub> = <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> − <var>v</var><sub>s</sub>), <var>f</var><sub>r</sub> = <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> + <var>v</var><sub>s</sub>), so <var>f</var><sub>r</sub>/<var>f</var><sub>a</sub> = (350 − 50)/(350 + 50) = 300/400 and <var>f</var><sub>r</sub> = 750 Hz."},
+{c:"c3",l:1,tag:"JEE Main 2023",q:"Car <var>P</var> travels at 20 m s⁻¹ sounding a 400 Hz horn. Car <var>Q</var> travels behind it in the same direction at 40 m s⁻¹. The frequency heard in <var>Q</var> is approximately (speed of sound 360 m s⁻¹)",o:["485 Hz","514 Hz","421 Hz","471 Hz"],a:2,s:"<var>Q</var> (observer) moves towards <var>P</var> at 40; <var>P</var> (source) moves away from <var>Q</var> at 20: <var>f</var>′ = 400 × (360 + 40)/(360 + 20) = 400 × 400/380 = 421.1 Hz."},
+{c:"c7",l:1,tag:"JEE Main 2015",q:"A train moves at 20 m s⁻¹ blowing a 1000 Hz whistle. The percentage change in frequency heard by a person standing near the track as the train passes him is close to (<var>v</var> = 320 m s⁻¹)",o:["18%","24%","6%","12%"],a:3,s:"Near the track the line of sight is along the track: <var>f</var><sub>1</sub> = 1000 × 320/300 = 1066.7 Hz, <var>f</var><sub>2</sub> = 1000 × 320/340 = 941.2 Hz. (<var>f</var><sub>1</sub> − <var>f</var><sub>2</sub>)/<var>f</var><sub>1</sub> = 1 − 300/340 = 11.8% ≈ 12%."},
+{c:"c2",l:1,tag:"IIT-JEE 2005",q:"An observer at a junction hears a whistling train at 2.2 kHz while it approaches and 1.8 kHz while it recedes. Find the speed of the train (speed of sound 300 m s⁻¹), in m s⁻¹.",a:30,s:"The ratio eliminates the true frequency: 2.2/1.8 = (300 + <var>u</var>)/(300 − <var>u</var>) ⇒ 2.2(300 − <var>u</var>) = 1.8(300 + <var>u</var>) ⇒ 4<var>u</var> = 0.4 × 300, <var>u</var> = 30 m s⁻¹."},
+{c:"c3",l:1,tag:"JEE Main 2022",q:"When a car approaches an observer the frequency of its horn is 100 Hz; after passing, 50 Hz. If the observer moves with the car, the frequency is <var>x</var>/3 Hz. Find <var>x</var>.",a:200,s:"<var>f</var><sub>0</sub><var>v</var>/(<var>v</var> − <var>v</var><sub>c</sub>) = 100 and <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> + <var>v</var><sub>c</sub>) = 50 ⇒ (<var>v</var> + <var>v</var><sub>c</sub>)/(<var>v</var> − <var>v</var><sub>c</sub>) = 2 ⇒ <var>v</var><sub>c</sub> = <var>v</var>/3. Then <var>f</var><sub>0</sub> = 100(1 − 1/3) = 200/3 Hz. Riding with the car there is no relative motion, so he hears <var>f</var><sub>0</sub>: <var>x</var> = 200."},
+{c:"c1",l:1,tag:"IIT-JEE 2002",q:"A siren on a platform emits 5 kHz. A passenger in train <var>A</var> approaching it records 5.5 kHz; on the return journey in train <var>B</var>, approaching the same siren, he records 6.0 kHz. The ratio <var>v</var><sub>B</sub>/<var>v</var><sub>A</sub> is",o:["242/252","2","5/6","11/6"],a:1,s:"Observer approaching a stationary source: <var>f</var>′/<var>f</var><sub>0</sub> = 1 + <var>v</var><sub>o</sub>/<var>v</var>. So <var>v</var><sub>A</sub>/<var>v</var> = 0.1 and <var>v</var><sub>B</sub>/<var>v</var> = 0.2: ratio 2."},
+{c:"c4",l:2,tag:"JEE Main 2022",q:"An employee drives away from his factory at 72 km h⁻¹, in the direction of a wind blowing at 72 km h⁻¹. The siren is 720 Hz; speed of sound 340 m s⁻¹. What frequency does he hear (Hz)?",a:680,s:"72 km h⁻¹ = 20 m s⁻¹. The wind blows from the siren towards the car, so sound moves at 340 + 20 = 360 m s⁻¹ relative to the ground; the car recedes at 20: <var>f</var>′ = 720 × (360 − 20)/360 = 680 Hz."},
+{c:"c5",l:2,tag:"JEE Main 2021",q:"A car approaching a vertical wall hears the echo of its horn at 500 Hz while the horn's frequency is 400 Hz. Speed of sound 330 m s⁻¹. Find the car's speed in km h⁻¹.",a:132,s:"The driver hears the echo at <var>f</var><sub>0</sub>(<var>v</var> + <var>u</var>)/(<var>v</var> − <var>u</var>): (<var>v</var> + <var>u</var>)/(<var>v</var> − <var>u</var>) = 5/4 ⇒ <var>u</var> = <var>v</var>/9 = 36.7 m s⁻¹ = 36.7 × 3.6 = 132 km h⁻¹."},
+{c:"c5",l:2,tag:"JEE Main 2019",q:"Two sources <var>S</var><sub>1</sub>, <var>S</var><sub>2</sub> emit 660 Hz each. A listener moves from <var>S</var><sub>1</sub> towards <var>S</var><sub>2</sub> at <var>u</var> and hears 10 beats/s (<var>v</var> = 330 m s⁻¹). <var>u</var> equals",o:["10.0 m/s","5.5 m/s","15.0 m/s","2.5 m/s"],a:3,s:"He hears 660(330 + <var>u</var>)/330 from <var>S</var><sub>2</sub> and 660(330 − <var>u</var>)/330 from <var>S</var><sub>1</sub>: <var>f</var><sub>b</sub> = 2<var>u</var> × 660/330 = 4<var>u</var> = 10 ⇒ <var>u</var> = 2.5 m s⁻¹."},
+{c:"c5",l:2,tag:"JEE Main 2022",q:"A cyclist rides towards a hill at 18 km h⁻¹. He hears a 640 Hz source somewhere behind him directly and after reflection from the hill (<var>v</var> = 320 m s⁻¹). Beat frequency (Hz)?",a:20,s:"18 km h⁻¹ = 5 m s⁻¹; source and hill at rest. Directly he recedes: 640 × 315/320 = 630 Hz. The echo he approaches: 640 × 325/320 = 650 Hz. <var>f</var><sub>b</sub> = 20 Hz."},
+{c:"c5",l:2,tag:"IIT-JEE 2011",q:"A police car with an 8 kHz siren moves at 36 km h⁻¹ towards a tall building. Speed of sound 320 m s⁻¹. The frequency of the echo heard by the driver is",o:["8.50 kHz","8.25 kHz","7.75 kHz","7.50 kHz"],a:0,s:"36 km h⁻¹ = 10 m s⁻¹. Echo from a fixed wall: <var>f</var> = 8 × (320 + 10)/(320 − 10) = 8 × 33/31 = 8.52 kHz ≈ 8.50 kHz."},
+{c:"c6",l:2,tag:null,q:"A person <var>P</var> is 600 m from a station; the line <var>PS</var> is perpendicular to the track. A train approaching the station at 72 km h⁻¹ blows an 800 Hz whistle when 800 m from the station. Speed of sound 340 m s⁻¹. Frequency heard (Hz)?",a:839.5,tol:0.002,s:"<var>v</var><sub>s</sub> = 20 m s⁻¹. Source–person distance √(800² + 600²) = 1000 m, so cos <var>θ</var> = 0.8 and the component towards <var>P</var> is 16 m s⁻¹: <var>f</var>′ = 800 × 340/(340 − 16) = 839.5 Hz."},
+{c:"c1",l:2,tag:"AIEEE 2009",q:"A motorcycle starts from rest at a stationary siren and accelerates at 2 m s⁻². How far has it gone when the driver hears the siren at 94% of its true frequency? (<var>v</var> = 330 m s⁻¹)",o:["98 m","147 m","196 m","49 m"],a:0,s:"Accelerating observer: only his speed at the instant of hearing matters, <var>v</var><sub>o</sub> = √(2<var>as</var>) = 2√<var>s</var>. 0.94 = (330 − 2√<var>s</var>)/330 ⇒ 2√<var>s</var> = 19.8 ⇒ √<var>s</var> = 9.9, <var>s</var> = 98.0 m."},
+{c:"c3",l:2,tag:"IIT-JEE 2007",q:"Trains <var>A</var> (20 m s⁻¹) and <var>B</var> (30 m s⁻¹, ahead) move the same way on one track. <var>A</var>'s engine whistles with components from 800 Hz to 1120 Hz (spread 320 Hz). Speed of sound 340 m s⁻¹. The spread of frequency heard by passengers in <var>B</var> is",o:["310 Hz","330 Hz","350 Hz","290 Hz"],a:0,s:"The source chases <var>B</var> at 20, and <var>B</var> recedes at 30: <var>f</var>′ = <var>f</var>(340 − 30)/(340 − 20) = (31/32)<var>f</var>. Every frequency, and so the spread, is multiplied by 31/32: 320 × 31/32 = 310 Hz."},
+{c:"c5",l:3,tag:"JEE Advanced 2017",adv:1,q:"A stationary source emits <var>f</var><sub>0</sub> = 492 Hz. The sound is reflected by a large car approaching the source at 2 m s⁻¹ and received back by the source, where it is superposed with the original. Beat frequency (Hz)? (<var>v</var> = 330 m s⁻¹; the car reflects at the frequency it receives.)",a:6,s:"The car receives 492 × 332/330 and returns it as a source approaching at 2: <var>f</var><sub>r</sub> = 492 × (332/330) × (330/328) = 492 × 332/328 = 498 Hz. <var>f</var><sub>b</sub> = 6 Hz."},
+{c:"c3",l:3,tag:"JEE Advanced 2024",adv:1,q:"A 240 Hz source <var>S</var> and an observer <var>O</var> move towards each other, each at speed <var>v</var> relative to the ground; <var>O</var> measures 288 Hz. When they move away from each other at the same speed, <var>O</var> measures <var>n</var> Hz. Find <var>n</var>.",a:200,s:"With <var>c</var> the speed of sound, 288 = 240(<var>c</var> + <var>v</var>)/(<var>c</var> − <var>v</var>) ⇒ (<var>c</var> + <var>v</var>)/(<var>c</var> − <var>v</var>) = 1.2. Moving apart: <var>n</var> = 240(<var>c</var> − <var>v</var>)/(<var>c</var> + <var>v</var>) = 240/1.2 = 200."},
+{c:"c5",l:3,tag:"IIT-JEE 2010",adv:1,q:"A stationary source emits <var>f</var><sub>0</sub>, reflected by two cars approaching it at constant speeds much smaller than sound (330 m s⁻¹). The reflected frequencies differ by 1.2% of <var>f</var><sub>0</sub>. Difference of the cars' speeds, in km h⁻¹, to the nearest integer?",a:7,tol:0.06,s:"For a reflector approaching at <var>u</var> ≪ <var>v</var>, <var>f</var><sub>r</sub> ≈ <var>f</var><sub>0</sub>(1 + 2<var>u</var>/<var>v</var>). So 2Δ<var>u</var>/<var>v</var> = 0.012 ⇒ Δ<var>u</var> = 0.006 × 330 = 1.98 m s⁻¹ = 7.13 km h⁻¹ ≈ 7."},
+{c:"c4",l:3,tag:"JEE Advanced 2013",adv:1,multi:1,q:"Two vehicles, each at speed <var>u</var>, approach each other on a straight road; wind blows along the road at <var>w</var>. One whistles at <var>f</var><sub>1</sub>; an observer in the other hears <var>f</var><sub>2</sub>. Speed of sound in still air <var>V</var>. Which are correct? (more than one)",o:["Wind from observer to source: f₂ > f₁","Wind from source to observer: f₂ > f₁","Wind from observer to source: f₂ < f₁","Wind from source to observer: f₂ < f₁"],a:[0,1],s:"With <var>w</var>′ = ±<var>w</var> the component from source to observer, <var>f</var><sub>2</sub> = <var>f</var><sub>1</sub>(<var>V</var> + <var>w</var>′ + <var>u</var>)/(<var>V</var> + <var>w</var>′ − <var>u</var>) &gt; <var>f</var><sub>1</sub> for either sign, as long as <var>V</var> + <var>w</var>′ &gt; <var>u</var>. Approach always raises the pitch; the wind only changes by how much. (A) and (B)."},
+{c:"c2",l:3,tag:"JEE Advanced 2021",adv:1,multi:1,q:"A source approaching at <var>u</var> the open end of a stationary pipe of length <var>L</var> (far end closed) emits <var>f</var><sub>s</sub>. <var>f</var><sub>0</sub> is the pipe's fundamental. For which combinations does the sound reaching the pipe cause resonance? (more than one)",o:["u = 0.8v, fₛ = f₀","u = 0.8v, fₛ = 2f₀","u = 0.8v, fₛ = 0.5f₀","u = 0.5v, fₛ = 1.5f₀"],a:[0,3],s:"A closed pipe resonates at odd multiples of <var>f</var><sub>0</sub>. It receives <var>f</var> = <var>f</var><sub>s</sub><var>v</var>/(<var>v</var> − <var>u</var>): <var>u</var> = 0.8<var>v</var> multiplies by 5, <var>u</var> = 0.5<var>v</var> by 2. (A) 5<var>f</var><sub>0</sub>: yes. (B) 10<var>f</var><sub>0</sub>: no. (C) 2.5<var>f</var><sub>0</sub>: no. (D) 3<var>f</var><sub>0</sub>: yes."},
+{c:"c5",l:3,tag:"IIT-JEE 2003",adv:1,q:"A police car at 22 m s⁻¹ chases a motorcyclist, sounding a 176 Hz horn; both move towards a stationary 165 Hz siren ahead. The motorcyclist hears no beats. Find his speed in m s⁻¹ (take <var>v</var> = 330 m s⁻¹).",a:22,s:"The horn approaches him from behind at 22 while he moves away from it at <var>V</var>: 176(330 − <var>V</var>)/(330 − 22). He moves towards the siren: 165(330 + <var>V</var>)/330. No beats: since 176/308 = 4/7 and 165/330 = 1/2, 8(330 − <var>V</var>) = 7(330 + <var>V</var>) ⇒ 15<var>V</var> = 330, <var>V</var> = 22 m s⁻¹."},
+{c:"c7",l:3,tag:null,adv:1,q:"A source of 1700 Hz and a receiver are at the same point. At <var>t</var> = 0 the source starts from rest and moves away with constant acceleration 10 m s⁻². Speed of sound 340 m s⁻¹. What frequency does the stationary receiver record at <var>t</var> = 10 s (Hz)?",a:1349,tol:0.005,s:"Retarded time: the sound heard at <var>τ</var> = 10 s left the source at <var>t</var>, from distance <var>at</var>²/2, when its speed was <var>at</var>. <var>τ</var> = <var>t</var> + <var>at</var>²/2<var>v</var> ⇒ <var>t</var>² + 68<var>t</var> − 680 = 0 ⇒ <var>t</var> = 8.849 s, <var>u</var> = 88.5 m s⁻¹. <var>ν</var> = 1700 × 340/(340 + 88.5) = 1349 Hz ≈ 1.35 kHz. (Using <var>u</var> = 100 m s⁻¹ at 10 s, the naive answer 1314 Hz, is wrong: use the speed at emission.)"},
+{c:"c6",l:3,tag:null,adv:1,q:"Train <var>A</var> crosses a station at 40 m s⁻¹ and whistles a short 360 Hz pulse at the station. Train <var>B</var> approaches the station at 40 m s⁻¹ on a parallel track 99 m away; when <var>A</var> whistles, <var>B</var> is 152 m (along its track) from the station. Speed of sound 330 m s⁻¹. What frequency does <var>B</var>'s driver hear (Hz)?",a:437,tol:0.005,s:"First find where <var>B</var> is when the pulse reaches it: (330<var>t</var>)² = 99² + (152 − 40<var>t</var>)² ⇒ 107300<var>t</var>² + 12160<var>t</var> − 32905 = 0 ⇒ <var>t</var> = 0.5 s. <var>B</var> is then 132 m along its track, so the line from the emission point to <var>B</var> has tan <var>α</var> = 99/132 = 3/4, cos <var>α</var> = 0.8. <var>A</var> has 40 × 0.8 = 32 m s⁻¹ towards <var>B</var>; <var>B</var> has 32 m s⁻¹ towards the emission point: <var>f</var> = 360 × (330 + 32)/(330 − 32) = 360 × 362/298 = 437 Hz."},
+{c:"c1",l:2,tag:null,q:"Two identical tuning forks, each 442 Hz, stand still on a line. A listener between them walks towards one of them at 31.3 m s⁻¹. What beat frequency does she hear (Hz)? (<var>v</var> = 343 m s⁻¹)",a:80.67,s:"Only the observer moves. From the fork ahead she hears 442(343 + 31.3)/343, from the fork behind 442(343 − 31.3)/343. <var>f</var><sub>b</sub> = 442 × 2 × 31.3/343 = 80.7 Hz."},
+{c:"c2",l:1,tag:null,q:"A rocket moves at 200 m s⁻¹ towards a stationary target, emitting 1000 Hz. The frequency detected by the target is (<var>v</var> = 330 m s⁻¹)",o:["2540 Hz","1500 Hz","4240 Hz","6200 Hz"],a:0,s:"The target is a stationary observer, the rocket a source approaching it: <var>f</var>′ = 1000 × 330/(330 − 200) = 1000 × 330/130 = 2538 Hz ≈ 2540 Hz."},
+{c:"c2",l:1,tag:null,q:"A train with a 150 Hz horn moves at 35.0 m s⁻¹ in still air (<var>v</var> = 340 m s⁻¹). What frequency does a person beside the track hear after it has passed (Hz)?",a:136,s:"The source now recedes: <var>f</var>′ = 150 × 340/(340 + 35) = 150 × 340/375 = 136 Hz. (Approaching it was 150 × 340/305 = 167 Hz: +17 Hz up, −14 Hz down, not symmetric.)"},
+{c:"c2",l:2,tag:null,q:"George blows a whistle. Compare the rise in pitch Gloria hears (i) when she runs towards George at speed <var>u</var>, (ii) when George runs towards her at the same <var>u</var>.",o:["Equal rises","(i) is larger","(ii) is larger","Depends on the whistle's frequency"],a:2,s:"(i) <var>f</var><sub>0</sub>(1 + <var>u</var>/<var>v</var>). (ii) <var>f</var><sub>0</sub>/(1 − <var>u</var>/<var>v</var>) = <var>f</var><sub>0</sub>(1 + <var>u</var>/<var>v</var> + <var>u</var>²/<var>v</var>² + …), larger. They agree only to first order in <var>u</var>/<var>v</var>."},
+{c:"c3",l:1,tag:null,q:"A locomotive's horn is 150 Hz; the train moves at 35.0 m s⁻¹ in still air (<var>v</var> = 340 m s⁻¹). What frequency does the engineer riding on the train hear?",o:["136 Hz","150 Hz","167 Hz","184 Hz"],a:1,s:"The engineer moves towards the horn at 35 while the horn moves away from him at 35: <var>f</var> = 150 × (340 + 35)/(340 + 35) = 150 Hz. No relative motion, no shift."},
+{c:"c3",l:2,tag:null,q:"The 15.8 kHz whine of a jet's turbines (jet speed 193 m s⁻¹) is heard by the pilot of a second jet overtaking it at 246 m s⁻¹. What frequency does that pilot hear, in kHz? (<var>v</var> = 343 m s⁻¹)",a:17.36,s:"The overtaking pilot moves towards the source at 246; the source moves away from him at 193: <var>f</var>′ = 15.8 × (343 + 246)/(343 + 193) = 15.8 × 589/536 = 17.4 kHz."},
+{c:"c3",l:2,tag:null,q:"An ambulance emitting 1602 Hz overtakes a cyclist riding at 2.63 m s⁻¹. After being passed, the cyclist hears 1590 Hz. Find the ambulance's speed in m s⁻¹ (<var>v</var> = 343 m s⁻¹).",a:5.24,tol:0.02,s:"After passing, the ambulance (speed <var>u</var>) recedes from the cyclist, who follows it (moves towards the source): 1590 = 1602 × (343 + 2.63)/(343 + <var>u</var>) ⇒ 343 + <var>u</var> = 1602 × 345.63/1590 = 348.24 ⇒ <var>u</var> = 5.24 m s⁻¹."},
+{c:"c4",l:1,tag:null,q:"A 2000 Hz siren and a listener are both at rest on the ground. A 12 m s⁻¹ wind blows from the siren towards the listener. What frequency does the listener hear (Hz)?",a:2000,s:"With source and observer at rest the wind changes the speed of sound and the wavelength in the same ratio: <var>f</var>′ = <var>f</var><sub>0</sub>(<var>v</var> + <var>w</var>)/(<var>v</var> + <var>w</var>) = 2000 Hz. The same holds for wind the other way."},
+{c:"c4",l:2,tag:null,q:"A source emits frequency <var>f</var><sub>0</sub> and wavelength <var>λ</var><sub>0</sub> in still air. A wind of speed <var>u</var> now blows from left to right. The wavelength of the sound to the right of the source is",o:["λ₀ + u/f₀","λ₀ − u/f₀","λ₀","λ₀(v + u)/(v − u)"],a:0,s:"The source still emits <var>f</var><sub>0</sub> crests per second, with <var>v</var> = <var>f</var><sub>0</sub><var>λ</var><sub>0</sub> relative to the air. Downwind the crests travel at <var>v</var> + <var>u</var> relative to the ground, so <var>λ</var><sub>right</sub> = (<var>v</var> + <var>u</var>)/<var>f</var><sub>0</sub> = <var>λ</var><sub>0</sub> + <var>u</var>/<var>f</var><sub>0</sub>. Upwind, <var>λ</var><sub>left</sub> = <var>λ</var><sub>0</sub> − <var>u</var>/<var>f</var><sub>0</sub>."},
+{c:"c4",l:3,tag:null,adv:1,q:"A submarine moving north at 75.2 km h⁻¹ (relative to the sea floor) emits 989 Hz sonar (speed in sea water 1522 m s⁻¹). The ocean current moves north at 30.5 km h⁻¹. What frequency does a ship drifting with the current, north of the submarine, observe (Hz)?",a:997.1,tol:0.003,s:"All speeds must be taken relative to the water. The ship is at rest in the water; the submarine moves north, towards it, at 75.2 − 30.5 = 44.7 km h⁻¹ = 12.42 m s⁻¹: <var>f</var>′ = 989 × 1522/(1522 − 12.42) = 997 Hz."},
+{c:"c5",l:2,tag:null,q:"A person in a car blows a 438 Hz trumpet while the car moves towards a wall at 19.3 m s⁻¹. What frequency of the reflected sound arrives back at the car (Hz)? (<var>v</var> = 343 m s⁻¹)",a:490.2,tol:0.003,s:"The wall receives 438 × 343/(343 − 19.3) = 464.1 Hz and re-emits it; the trumpeter approaches the wall: <var>f</var> = 464.1 × (343 + 19.3)/343 = 490.2 Hz. (Same as 438 × 362.3/323.7.)"},
+{c:"c5",l:2,tag:null,q:"Two identical 442 Hz tuning forks both move to the right at 31.3 m s⁻¹; a listener standing still somewhere between them hears beats. Beat frequency (Hz)? (<var>v</var> = 343 m s⁻¹)",a:81.35,tol:0.004,s:"The left fork approaches her, the right fork recedes: <var>f</var><sub>b</sub> = 442 × [343/(343 − 31.3) − 343/(343 + 31.3)] = 486.38 − 405.04 = 81.3 Hz. Compare 80.7 Hz when she moves instead (Case 1): the same relative motion gives a different answer."},
+{c:"c5",l:3,tag:null,adv:1,q:"A car has two horns <var>H</var><sub>1</sub>, <var>H</var><sub>2</sub>. Sounded together, the driver records 35 beats in 10 s. With only <var>H</var><sub>2</sub> blowing and the car moving towards a wall at 5 m s⁻¹, he hears 5 beats per second with the echo. Lowering <var>H</var><sub>1</sub>'s frequency increases the beats between the two horns. Find the frequency of <var>H</var><sub>1</sub> in Hz (<var>v</var> = 332 m s⁻¹).",a:160,tol:0.003,s:"|<var>f</var><sub>1</sub> − <var>f</var><sub>2</sub>| = 3.5 Hz. The echo of <var>H</var><sub>2</sub>: <var>f</var><sub>2</sub> × (332/327)(337/332) = <var>f</var><sub>2</sub> × 337/327, so <var>f</var><sub>2</sub> × 10/327 = 5 ⇒ <var>f</var><sub>2</sub> = 163.5 Hz. Lowering <var>f</var><sub>1</sub> raises the beats, so <var>f</var><sub>1</sub> &lt; <var>f</var><sub>2</sub>: <var>f</var><sub>1</sub> = 160 Hz."},
+{c:"c6",l:2,tag:null,q:"Musician <var>A</var> drives due north at speed <var>u</var> away from a stationary musician <var>B</var>; musician <var>C</var> drives due west towards <var>B</var> at the same <var>u</var>. <var>A</var> plays a note; <var>B</var> plays back exactly what he hears; <var>C</var> hears only <var>B</var>. Compared with <var>A</var>'s original note, <var>C</var> hears",o:["the same pitch","a higher pitch","a lower pitch","it depends on the angle between the roads"],a:0,s:"Each car moves along its own line of sight to <var>B</var>. <var>B</var> hears <var>f</var><sub>A</sub><var>v</var>/(<var>v</var> + <var>u</var>); <var>C</var>, approaching <var>B</var>, hears that × (<var>v</var> + <var>u</var>)/<var>v</var> = <var>f</var><sub>A</sub>. The directions of the two roads play no part."},
+{c:"c6",l:2,tag:null,q:"A 1000 Hz source <var>S</var> and an observer <var>A</var> move towards a point <var>O</var> along two straight lines that meet at 60°, at 18 m s⁻¹ and 12 m s⁻¹. What frequency does <var>A</var> receive when both are 180 m from <var>O</var> (Hz)? (<var>v</var> = 330 m s⁻¹)",a:1047,tol:0.003,s:"Triangle <var>SAO</var> is equilateral, so each velocity makes 60° with <var>SA</var>. Components along <var>SA</var>: 18 cos 60° = 9 (source, towards <var>A</var>) and 12 cos 60° = 6 (observer, towards <var>S</var>): <var>f</var> = 1000 × (330 + 6)/(330 − 9) = 1046.7 Hz ≈ 1047 Hz."},
+{c:"c6",l:3,tag:null,adv:1,q:"A toy train runs at a constant 20 m s⁻¹ on an elliptical track whose axes are in the ratio 4 : 3; the train is half the perimeter long. The engine sounds a 3460 Hz whistle when its acceleration is least. What frequency does a passenger in the central compartment hear (Hz)? (<var>v</var> = 330 m s⁻¹)",a:3420,tol:0.002,s:"At constant speed the acceleration <var>u</var>²/<var>ρ</var> is least where the radius of curvature is greatest: at an end <var>E</var> of the minor axis. The central compartment, a quarter perimeter behind, is at an end <var>C</var> of the major axis. With semi-axes 4 and 3, <var>EC</var> = 5. The engine moves along the major axis with component 20 × 4/5 = 16 away from <var>C</var>; <var>C</var> moves along the minor axis with component 20 × 3/5 = 12 towards <var>E</var>: <var>f</var> = 3460 × (330 + 12)/(330 + 16) = 3460 × 342/346 = 3420 Hz. (The last compartment, at the other end of the minor axis, hears no shift.)"},
+{c:"c7",l:1,tag:null,q:"You stand in the middle of the road; a bus comes straight at you at constant speed with its horn sounding. Because of the Doppler effect, the pitch you hear is",o:["rising","falling","constant, above the true pitch","constant, at the true pitch"],a:2,s:"The bus comes along your line of sight at constant speed, so <var>θ</var> stays 0 and you hear <var>f</var><sub>0</sub><var>v</var>/(<var>v</var> − <var>u</var>) all the time, higher than <var>f</var><sub>0</sub>. The pitch changes only when <var>θ</var> sweeps, i.e. when the source passes at a distance, or if the bus speeds up."},
+{c:"c8",l:2,tag:null,q:"A buzzer of frequency <var>f</var><sub>0</sub> is fixed on the rim of a platform of radius <var>R</var> turning at <var>ω</var>; a microphone sits just under the rim. Speed of sound <var>V</var><sub>0</sub>. The highest frequency the microphone records is",o:["f₀V₀/(V₀ − ωR), as the buzzer comes back over the mic","f₀V₀/(V₀ + ωR), just after the buzzer leaves the mic","f₀, when the buzzer is diametrically opposite","f₀(V₀ + ωR)/V₀, when the buzzer is diametrically opposite"],a:0,s:"With the buzzer at angle <var>θ</var> = <var>ωt</var> from the mic, the chord makes <var>θ</var>/2 with the tangent velocity, so <var>f</var> = <var>f</var><sub>0</sub><var>V</var><sub>0</sub>/(<var>V</var><sub>0</sub> + <var>ωR</var> cos(<var>ωt</var>/2)). It starts at the minimum <var>f</var><sub>0</sub><var>V</var><sub>0</sub>/(<var>V</var><sub>0</sub> + <var>ωR</var>), passes <var>f</var><sub>0</sub> at <var>ωt</var> = π, and climbs towards <var>f</var><sub>0</sub><var>V</var><sub>0</sub>/(<var>V</var><sub>0</sub> − <var>ωR</var>) as the buzzer returns over the mic: a sawtooth of period 2π/<var>ω</var>."},
+{c:"c8",l:3,tag:null,adv:1,q:"A source moves uniformly on a circle. A detector outside the circle, in its plane, records frequencies that swing between 800 Hz and 1300 Hz. Find the source frequency <var>f</var><sub>0</sub> (Hz).",a:990.5,tol:0.003,s:"Outside the circle the extremes come at the tangent points: <var>f</var><sub>0</sub>/(1 − <var>u</var>/<var>v</var>) = 1300 and <var>f</var><sub>0</sub>/(1 + <var>u</var>/<var>v</var>) = 800. Dividing, (1 + <var>x</var>)/(1 − <var>x</var>) = 13/8 ⇒ <var>x</var> = <var>u</var>/<var>v</var> = 5/21. Then <var>f</var><sub>0</sub> = 1300 × 16/21 = 990.5 Hz."},
+{c:"c9",l:2,tag:null,q:"In a photograph of a projectile, each shock line makes about 42° with the projectile's axis. The speed of sound in that medium is 380 m s⁻¹. Estimate the projectile's speed (m s⁻¹).",a:568,tol:0.01,s:"The cone's half-angle obeys sin <var>θ</var> = <var>v</var>/<var>v</var><sub>s</sub>: <var>v</var><sub>s</sub> = 380/sin 42° = 568 m s⁻¹ ≈ 570 m s⁻¹ (Mach 1.5)."},
+{c:"c9",l:3,tag:null,adv:1,q:"A fighter flies straight and level at altitude 12 000 m at 680 m s⁻¹ (sound 340 m s⁻¹). At <var>t</var> = 0 it passes directly over the origin of the ground and flies along +<var>x</var>. A receiver stands on the ground at <var>x</var> = 5000 m, <var>y</var> = 3000 m. At what time <var>T</var> does it first detect the plane (s)?",a:38.86,tol:0.003,s:"<var>M</var> = 2, so the cone's half-angle is 30°. The receiver's perpendicular distance from the flight line is <var>ρ</var> = √(3000² + 12 000²) = 12 369 m. The cone surface reaches it when the plane is <var>ρ</var> cot 30° = √3 <var>ρ</var> = 21 424 m beyond <var>x</var> = 5000 m: <var>T</var> = (5000 + 21 424)/680 = 38.9 s."}
+];
+(function(){var by={};P.forEach(function(p,i){(by[p.c]=by[p.c]||[]).push(i)});
+ CASES.forEach(function(cs,ci){var ids=(by[cs[0]]||[]).sort(function(a,b){return P[a].l-P[b].l||a-b});if(!ids.length)return;
+ var h='<div class="cprobs"><h3 class="lab">Problems on this case <em>'+ids.length+'</em></h3><p class="pnote">Type a number (no units) or pick an option, then <b>Check</b>. Numerical answers are accepted within a small tolerance.</p>';
+ ids.forEach(function(i,k){var p=P[i],lv=p.l;h+='<div class="prob lv'+lv+'" id="pr'+i+'"><div class="ph"><b>'+(ci+1)+'.'+(k+1)+'</b><span class="tag">Level '+lv+'</span>'+(p.tag?'<span class="tag'+(p.adv?' adv':'')+'">'+p.tag+'</span>':'')+(p.adv&&!/Advanced/.test(p.tag||"")?'<span class="tag adv">JEE Advanced level</span>':'')+'</div><div>'+p.q+'</div>';
+ if(p.o){h+='<div class="opt">'+p.o.map(function(o,j){return '<label><input type="'+(p.multi?'checkbox':'radio')+'" name="q'+i+'" value="'+j+'"> ('+"ABCD"[j]+') '+o+'</label>'}).join("")+'</div>'}
+ h+='<div class="row">'+(p.o?'':'<input type="text" inputmode="decimal" placeholder="answer">')+'<button class="ck" data-i="'+i+'">Check</button><span class="fb"></span></div>';
+ h+='<details><summary>Full solution</summary><div>'+p.s+'</div></details></div>'});
+ h+='</div>';document.querySelector("#"+cs[0]+" .cbody").insertAdjacentHTML("beforeend",h)});
+ document.querySelectorAll("button.ck").forEach(function(b){b.onclick=function(){var i=+b.dataset.i,r=grade(i),fb=b.parentNode.querySelector(".fb");fb.className="fb "+(r?"good":"bad");fb.textContent=r===null?"Enter an answer first.":r?"Correct.":"Not yet. Check your signs, then try again."}})})();
+var NX={"c1": ["c2", "Case 2 keeps you still and moves the source instead. The answer comes out different, because now the spacing of the crests changes, not their speed."], "c2": ["c3", "Case 3 lets both move at once. The two effects you have just seen simply multiply."], "c3": ["c4", "So far every speed was measured relative to still air. Case 4 asks what happens when the air itself moves."], "c4": ["c5", "Case 5 bounces the sound off a wall, so the shift is applied twice."], "c5": ["c6", "Until now everything moved along one line. Case 6 lets the motion be at an angle."], "c6": ["c7", "Case 7 follows that angle as it changes while a train goes past, giving the whole pitch drop."], "c7": ["c8", "Case 8 sends the source round a circle, so its speed along the line of sight keeps changing."], "c8": ["c9", "Case 9 makes the source faster than sound, where the formula breaks down and a shock cone forms."], "c9": ["sheet", "The formula sheet puts every result from the nine cases on one page for revision."]};
+(function(){var ids=["c1","c2","c3","c4","c5","c6","c7","c8","c9"];ids.forEach(function(c,i){var n=NX[c],nm=n[0]==="sheet"?"the formula sheet":"Case "+n[0].slice(1);
+ var back=i?'<a href="#'+ids[i-1]+'">Back to Case '+i+'</a>':'<a href="#idea">Back to the start</a>';
+ document.querySelector("#"+c+" .cbody").insertAdjacentHTML("beforeend",'<div class="nextc"><p><b>Next:</b> '+n[1]+'</p>'+back+'<a class="go" href="#'+n[0]+'">Go to '+nm+'</a></div>')})})();
+
+function grade(i){var p=P[i],el=document.getElementById("pr"+i);
+ if(p.o){var sel=[].slice.call(el.querySelectorAll("input:checked")).map(function(e){return +e.value});if(!sel.length)return null;
+  if(p.multi)return sel.slice().sort().join()===p.a.slice().sort().join();return sel[0]===p.a}
+ var v=el.querySelector("input[type=text]").value.trim().replace(/,/g,"");if(v==="")return null;var x=parseFloat(v);if(isNaN(x))return false;var tol=p.tol||0.01;return Math.abs(x-p.a)<=Math.max(tol*Math.abs(p.a),1e-9)}
+/* self-test hook for automated checking */
+window.__selfTest=function(){var out=[];P.forEach(function(p,i){var el=document.getElementById("pr"+i);
+ function setRight(){if(p.o){el.querySelectorAll("input").forEach(function(e){e.checked=p.multi?p.a.indexOf(+e.value)>=0:+e.value===p.a})}else el.querySelector("input[type=text]").value=String(p.a)}
+ function setWrong(){if(p.o){el.querySelectorAll("input").forEach(function(e){e.checked=false});var w=p.multi?(p.a.indexOf(1)>=0?2:1):(p.a+1)%p.o.length;el.querySelectorAll("input")[w].checked=true}else el.querySelector("input[type=text]").value=String(p.a*1.1+1)}
+ setRight();var r1=grade(i);setWrong();var r2=grade(i);if(p.o)el.querySelectorAll("input").forEach(function(e){e.checked=false});else el.querySelector("input[type=text]").value="";out.push((i+1)+":"+(r1===true&&r2===false?"ok":"FAIL"))});return out.join(" ")};
+/* ---------- step-by-step tutorials ---------- */
+(function(){
+var TUT=window.__tut={};
+function chips(x,items,X,Y,on){var bx=[],px=X;x.font="13px ui-monospace,Menlo,monospace";items.forEach(function(it){var w=x.measureText(it[0]).width+22,s=on(it[1]);rr2(x,px,Y,w,26,13);x.fillStyle=s?"#e9ecef":"#2b2d32";x.fill();x.strokeStyle="#7d828a";x.lineWidth=1;x.stroke();x.fillStyle=s?"#121316":"#e9ecef";x.textAlign="left";x.fillText(it[0],px+11,Y+18);bx.push({x:px,y:Y,w:w,h:26,v:it[1]});px+=w+10});return bx}
+function hitAny(bs,p){for(var i=0;i<bs.length;i++){var b=bs[i];if(p[0]>=b.x&&p[0]<=b.x+b.w&&p[1]>=b.y&&p[1]<=b.y+b.h)return b}return null}
+function ease(p){return p<0?0:p>1?1:p*p*(3-2*p)}
+function fade(x,p,fn){x.save();x.globalAlpha=Math.max(0,Math.min(1,p));fn();x.restore()}
+function arcs(x,cx,cy,n,gap0,dg,a0,a1,col,dash){x.save();x.strokeStyle=col;x.lineWidth=1.6;if(dash)x.setLineDash([5,4]);var r=gap0;for(var i=0;i<n;i++){x.beginPath();x.arc(cx,cy,r,a0,a1);x.stroke();r+=dg}x.restore()}
+function wall(x,X,y0,y1){x.fillStyle="#4a4d54";x.fillRect(X,y0,14,y1-y0);x.strokeStyle="#6b6f77";x.lineWidth=1;for(var y=y0+8;y<y1;y+=14){x.beginPath();x.moveTo(X,y);x.lineTo(X+14,y);x.stroke()}}
+function car(x,cx,cy,col){x.fillStyle=col||RED;rr2(x,cx-26,cy-12,52,18,5);x.fill();x.fillStyle="#121316";x.beginPath();x.arc(cx-14,cy+7,6,0,7);x.arc(cx+14,cy+7,6,0,7);x.fill()}
+function train(x,cx,cy,col,dir){x.fillStyle=col;rr2(x,cx-40,cy-14,80,24,6);x.fill();x.fillStyle="#121316";for(var i=-28;i<=28;i+=14){x.beginPath();x.arc(cx+i,cy+12,4,0,7);x.fill()}}
+function rr2(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function tag(x,s,a,b,col){x.font="13px ui-monospace,Menlo,monospace";var w=x.measureText(s).width+16;var L=Math.max(4,Math.min(a-w/2,660-w-4));rr2(x,L,b-18,w,25,6);x.fillStyle="#060607";x.fill();x.strokeStyle=col||"#5d626a";x.lineWidth=1.2;x.stroke();x.fillStyle=col||INK;x.textAlign="left";x.fillText(s,L+8,b)}
+function result(x,s,p,y){fade(x,p,function(){x.font="bold 16px ui-monospace,Menlo,monospace";var w=x.measureText(s).width+28;var L=(660-w)/2;rr2(x,L,(y||290)-22+(1-p)*12,w,34,8);x.fillStyle="#e9ecef";x.fill();x.fillStyle="#121316";x.textAlign="left";x.fillText(s,L+14,(y||290)+1+(1-p)*12)})}
+
+function Tut(id,S){
+ var host=document.getElementById("tut-"+id),c=host.querySelector("canvas"),G=setup(c.id),x=G.x,W=G.W,H=G.H;
+ var say=host.querySelector(".tsay"),cnt=host.querySelector(".tcount"),fb=host.querySelector(".tfb");
+ var bBack=host.querySelector(".tback"),bNext=host.querySelector(".tnext"),bAgain=host.querySelector(".tagain");
+ var st={i:0,t0:performance.now(),pick:null,boxes:[]},N=S.steps.length;
+ function trying(){return st.i===N}
+ function go(i){st.i=Math.max(0,Math.min(N,i));st.t0=performance.now();st.pick=null;fb.textContent="";fb.className="tfb";text()}
+ function text(){if(trying()){cnt.textContent="Now you try";say.innerHTML=S.tryQ}else{cnt.textContent="Step "+(st.i+1)+" of "+N;say.innerHTML=S.steps[st.i].say}
+  bBack.disabled=st.i===0;bNext.disabled=trying();bNext.textContent=st.i===N-1?"Now you try":"Next step"}
+ function draw(){var now=performance.now();x.clearRect(0,0,W,H);x.fillStyle="#121316";x.fillRect(0,0,W,H);
+  var last=Math.min(st.i,N-1);
+  for(var k=0;k<=last;k++){var p=(k<st.i||trying())?1:ease((now-st.t0)/800);x.save();S.steps[k].draw(x,p);x.restore()}
+  st.boxes=[];
+  if(trying()){x.save();var p=ease((now-st.t0)/600);x.globalAlpha=p;x.fillStyle="rgba(18,19,22,.9)";x.fillRect(0,0,W,H);x.globalAlpha=1;
+   if(S.tryDraw)S.tryDraw(x,p);
+   txt(x,"Click your answer:",24,H-58,"#cfd3d8",13);
+   st.boxes=chips(x,S.tryOpts.map(function(o,j){return [o,j]}),24,H-44,function(v){return st.pick===v});x.restore()}
+ }
+ scenes.push(draw);
+ c.style.cursor="pointer";
+ c.addEventListener("pointerdown",function(e){var r=c.getBoundingClientRect(),p=[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];
+  if(trying()){var b=hitAny(st.boxes,p);if(b)choose(b.v);return}go(st.i+1)});
+ function choose(j){st.pick=j;var ok=j===S.tryAns;fb.className="tfb "+(ok?"good":"bad");fb.innerHTML=ok?"Right. "+S.tryWhy:"Not quite. "+S.tryHint;return ok}
+ bBack.onclick=function(){go(st.i-1)};bNext.onclick=function(){go(st.i+1)};bAgain.onclick=function(){go(0)};
+ text();
+ TUT[id]={go:go,steps:N,choose:choose,final:S.final,expect:S.expect,run:function(){go(N-1);var v=S.final();var ok=Math.abs(v-S.expect)<0.06;go(N);var t=choose(S.tryAns);var w=!choose((S.tryAns+1)%S.tryOpts.length);go(0);return ok&&t&&w}};
+}
+
+/* ---- c4: wind ---- */
+(function(){var f0=525,v=343,u=34.2,w=15.3;
+ var still=f0*(v+u)/(v-u),vw=v-w,windy=f0*(vw+u)/(vw-u);
+ Tut("wind",{final:function(){return windy},expect:647.35,
+ steps:[
+ {say:"Two trains run towards each other at 34.2 m/s each. The left one whistles at 525 Hz. Sound in still air travels at 343 m/s. What does the right train hear?",
+  draw:function(x,p){x.strokeStyle="#3a3d44";x.lineWidth=2;x.beginPath();x.moveTo(20,200);x.lineTo(640,200);x.stroke();
+   fade(x,p,function(){train(x,130-(1-p)*30,180,RED);train(x,530+(1-p)*30,180,BLUE);arrow(x,175,150,225,150,RED,2.5);arrow(x,485,150,435,150,BLUE,2.5);
+   txt(x,"whistle 525 Hz",130,135,RED,13,"center");txt(x,"listener",530,135,BLUE,13,"center");txt(x,"34.2 m/s",130,225,"#cfd3d8",12,"center");txt(x,"34.2 m/s",530,225,"#cfd3d8",12,"center")})}},
+ {say:"First, with no wind. Source and listener both approach, so the result is 525 × (343 + 34.2)/(343 − 34.2) = "+f1(still)+" Hz.",
+  draw:function(x,p){fade(x,p,function(){tag(x,"still air: "+f1(still)+" Hz",530,60,"#9ea3ab")})}},
+ {say:"Now a 15.3 m/s wind starts blowing towards the whistle, from right to left. The air itself is moving.",
+  draw:function(x,p){fade(x,p,function(){for(var i=0;i<6;i++){var X=560-i*95-(1-p)*-40;arrow(x,X,262+(i%2)*14,X-50,262+(i%2)*14,"#8b9098",1.6)}txt(x,"wind 15.3 m/s",330,310,"#cfd3d8",12,"center")})}},
+ {say:"The sound has to travel against the wind. Measured from the ground it now moves at 343 − 15.3 = 327.7 m/s.",
+  draw:function(x,p){var L=180,R=180+300*p;arrow(x,L,215,R,215,INK,2);fade(x,p,function(){txt(x,"sound: 343 − 15.3 = 327.7 m/s",330,232,INK,13,"center")})}},
+ {say:"So in the formula every 343 becomes 327.7. The trains' speeds stay 34.2 m/s, because they are measured from the ground too.",
+  draw:function(x,p){fade(x,p,function(){tag(x,"use v = 327.7 in place of 343",200,60,INK)})}},
+ {say:"525 × (327.7 + 34.2)/(327.7 − 34.2) = "+f1(windy)+" Hz. A head wind makes the same motion count for more, so the shift grows a little.",
+  draw:function(x,p){fade(x,p,function(){tag(x,"with wind: "+f1(windy)+" Hz",530,96,BLUE)})}}],
+ tryQ:"Same trains, same whistle, but now the 15.3 m/s wind blows the other way, from the whistle towards the listener. What does the listener hear?",
+ tryOpts:["635.8 Hz","641.3 Hz","647.4 Hz"],tryAns:0,
+ tryWhy:"The sound now goes with the wind at 343 + 15.3 = 358.3 m/s: 525 × 392.5/324.1 = 635.8 Hz.",
+ tryHint:"With the wind behind it the sound moves at 343 + 15.3 = 358.3 m/s. Put that in place of 343."});
+})();
+
+/* ---- c5: wall echo ---- */
+(function(){var f0=500,v=340,u=20,n1=f0*v/(v-u),n2=n1*(v+u)/v;
+ Tut("echo",{final:function(){return n2},expect:562.5,
+ steps:[
+ {say:"A car sounds a 500 Hz horn while driving at 20 m/s straight at a wall. Sound travels at 340 m/s. What does the driver hear coming back?",
+  draw:function(x,p){x.strokeStyle="#3a3d44";x.lineWidth=2;x.beginPath();x.moveTo(20,200);x.lineTo(560,200);x.stroke();
+   fade(x,p,function(){wall(x,560,80,200);car(x,120-(1-p)*30,186,RED);arrow(x,155,160,205,160,RED,2.5);txt(x,"20 m/s",180,150,"#cfd3d8",12,"center");txt(x,"horn 500 Hz",120,225,RED,13,"center")})}},
+ {say:"Do it in two steps. First forget the driver: the wall simply listens. It is a listener at rest, and the horn rushes towards it.",
+  draw:function(x,p){fade(x,p,function(){arcs(x,150,186,5,40,60,-0.5,0.5,RED);txt(x,"wall = listener",567,65,"#cfd3d8",13,"center")})}},
+ {say:"A source moving towards a still listener crowds its crests. The wall receives 500 × 340/(340 − 20) = "+f1(n1,2)+" Hz.",
+  draw:function(x,p){fade(x,p,function(){tag(x,f1(n1,2)+" Hz",560,40,RED)})}},
+ {say:"Now the wall becomes the source. It sends back exactly what it received, "+f1(n1,2)+" Hz, and the wall itself does not move.",
+  draw:function(x,p){fade(x,p,function(){arcs(x,560,186,5,40+(1-p)*-20,60,Math.PI-0.5,Math.PI+0.5,BLUE,true);txt(x,"wall = source",470,100,BLUE,13,"center")})}},
+ {say:"The driver is a listener moving into these returning crests at 20 m/s, so meets them more often: "+f1(n1,2)+" × (340 + 20)/340 = "+f1(n2)+" Hz.",
+  draw:function(x,p){fade(x,p,function(){person(x,120,176,BLUE);tag(x,"driver hears "+f1(n2)+" Hz",150,120,BLUE)})}},
+ {say:"Both steps in one line: 500 × (340 + 20)/(340 − 20) = "+f1(n2)+" Hz. The sound is shifted twice: once on the way out, once on the way back.",
+  draw:function(x,p){result(x,"500 × 360/320 = "+f1(n2)+" Hz",p,280)}}],
+ tryQ:"Same horn and wall, but the car now drives at 34 m/s. What does the driver hear coming back?",
+ tryOpts:["550.0 Hz","555.6 Hz","611.1 Hz"],tryAns:2,
+ tryWhy:"500 × (340 + 34)/(340 − 34) = 500 × 374/306 = 611.1 Hz. Both shifts, multiplied.",
+ tryHint:"Two shifts: the wall receives 500 × 340/306, then the driver moving in hears that × 374/340."});
+})();
+
+/* ---- c5: beats from direct + echo ---- */
+(function(){var f0=1000,v=330,u=10,fd=f0*v/(v+u),fc=f0*v/(v-u),fb=fc-fd;
+ Tut("beats",{final:function(){return fb},expect:60.66,
+ steps:[
+ {say:"A 1000 Hz siren moves away from you at 10 m/s, towards a cliff. Sound travels at 330 m/s. You hear it directly and also as an echo.",
+  draw:function(x,p){x.strokeStyle="#3a3d44";x.lineWidth=2;x.beginPath();x.moveTo(20,200);x.lineTo(590,200);x.stroke();
+   fade(x,p,function(){person(x,70,190,BLUE);txt(x,"you",70,222,BLUE,13,"center");wall(x,590,70,200);txt(x,"cliff",597,60,"#cfd3d8",13,"center");speaker(x,300+(1-p)*-30,180,RED);arrow(x,320,150,370,150,RED,2.5);txt(x,"10 m/s",345,140,"#cfd3d8",12,"center")})}},
+ {say:"Path 1, straight to you. The siren moves away from you, so the crests reach you stretched: 1000 × 330/(330 + 10) = "+f1(fd)+" Hz.",
+  draw:function(x,p){fade(x,p,function(){arcs(x,300,180,4,50,66,Math.PI-0.45,Math.PI+0.45,RED);tag(x,"direct "+f1(fd)+" Hz",110,120,RED)})}},
+ {say:"Path 2 starts at the cliff. The cliff is a still listener with the siren coming at it: 1000 × 330/(330 − 10) = "+f1(fc,2)+" Hz.",
+  draw:function(x,p){fade(x,p,function(){arcs(x,300,180,4,40,58,-0.45,0.45,RED);tag(x,f1(fc,2)+" Hz",520,105,RED)})}},
+ {say:"The cliff sends "+f1(fc,2)+" Hz back. The cliff and you are both at rest, so it reaches you unchanged.",
+  draw:function(x,p){x.save();x.setLineDash([6,5]);x.strokeStyle=BLUE;x.lineWidth=2;x.beginPath();x.moveTo(585,40);x.lineTo(585-(585-80)*p,40);x.stroke();x.restore();
+   fade(x,p,function(){arrow(x,100,40,82,40,BLUE,2);tag(x,"echo "+f1(fc,2)+" Hz",330,70,BLUE)})}},
+ {say:"So you hear two notes at the same time, "+f1(fd)+" Hz and "+f1(fc,2)+" Hz. They keep drifting in and out of step, and the loudness swells and fades.",
+  draw:function(x,p){fade(x,p,function(){x.strokeStyle=INK;x.lineWidth=1.5;x.beginPath();for(var i=0;i<=440;i++){var t=i/440*0.05;var y=255-22*Math.cos(Math.PI*fb*t)*Math.sin(2*Math.PI*1000*t/10);i?x.lineTo(110+i,y):x.moveTo(110+i,y)}x.stroke();
+   x.strokeStyle="#8b9098";x.setLineDash([3,4]);x.beginPath();for(var i=0;i<=440;i++){var t=i/440*0.05;var y=255-22*Math.abs(Math.cos(Math.PI*fb*t));i?x.lineTo(110+i,y):x.moveTo(110+i,y)}x.stroke();x.setLineDash([])})}},
+ {say:"The number of swells each second is the difference: "+f1(fc,2)+" − "+f1(fd)+" = "+f1(fb)+" beats per second.",
+  draw:function(x,p){result(x,"beats = "+f1(fc,2)+" − "+f1(fd)+" = "+f1(fb)+" Hz",p,345)}}],
+ tryQ:"Same siren and cliff, but the siren now moves at 5 m/s. How many beats per second do you hear?",
+ tryOpts:["15.2","30.3","60.7"],tryAns:1,
+ tryWhy:"Direct 1000 × 330/335 = 985.1 Hz, echo 1000 × 330/325 = 1015.4 Hz, difference 30.3.",
+ tryHint:"Work out both notes again with 5 m/s: 1000 × 330/335 and 1000 × 330/325, then subtract."});
+})();
+
+/* ---- c6: only the component along the line counts ---- */
+(function(){var f0=289,v=343,u=55,c=u*Math.cos(Math.PI/4),f=f0*v/(v-c);
+ var TX=200,TY=110,CX=380,CY=290; // 20 m = 180 px
+ Tut("comp",{final:function(){return f},expect:325.96,
+ steps:[
+ {say:"Seen from above. The train blows its 289 Hz horn when it is 20 m west of the crossing, running east at 55 m/s. A car waits 20 m south of the crossing. Sound: 343 m/s.",
+  draw:function(x,p){x.strokeStyle="#4a4d54";x.lineWidth=3;x.beginPath();x.moveTo(20,TY);x.lineTo(640,TY);x.stroke();x.strokeStyle="#3a3d44";x.lineWidth=14;x.beginPath();x.moveTo(CX,20);x.lineTo(CX,320);x.stroke();
+   fade(x,p,function(){train(x,TX-(1-p)*30,TY,RED);car(x,CX,CY,BLUE);txt(x,"horn 289 Hz",TX,TY-24,RED,13,"center");txt(x,"20 m",(TX+CX)/2+50,TY+22,"#cfd3d8",12,"center");txt(x,"20 m",CX+14,(TY+CY)/2,"#cfd3d8",12,"left")})}},
+ {say:"Draw the line of sight: from where the train is when it blows, straight to the car.",
+  draw:function(x,p){x.save();x.setLineDash([6,5]);x.strokeStyle=INK;x.lineWidth=1.5;x.beginPath();x.moveTo(TX,TY);x.lineTo(TX+(CX-TX)*p,TY+(CY-TY)*p);x.stroke();x.restore()}},
+ {say:"20 m across and 20 m down: the line of sight makes 45° with the track.",
+  draw:function(x,p){fade(x,p,function(){x.strokeStyle=INK;x.lineWidth=1.2;x.beginPath();x.arc(TX,TY,46,0,Math.PI/4);x.stroke();txt(x,"45°",TX+54,TY+26,INK,13)})}},
+ {say:"Put the train's velocity on the figure: 55 m/s, along the track.",
+  draw:function(x,p){arrow(x,TX,TY,TX+150*p,TY,RED,3);fade(x,p,function(){txt(x,"55 m/s",TX+150,TY-12,RED,13,"center")})}},
+ {say:"Split that arrow into two parts: one along the line of sight, one across it. Each part is 55 × cos 45° = "+f1(c)+" m/s.",
+  draw:function(x,p){var a=150*Math.SQRT1_2*p,d=Math.SQRT1_2;arrow(x,TX,TY,TX+a*d,TY+a*d,RED,3);arrow(x,TX,TY,TX+a*d,TY-a*d,"#8b9098",2.5);
+   fade(x,p,function(){txt(x,"along: "+f1(c),TX+70,TY+100,RED,13,"left");txt(x,"across: "+f1(c),TX+20,TY-80,"#8b9098",13,"left")})}},
+ {say:"The part across the line only carries the train sideways; it does not bring it any nearer the car. Drop it.",
+  draw:function(x,p){fade(x,p,function(){x.strokeStyle="#ff453a";x.lineWidth=2;var mx=TX+53,my=TY-53;x.beginPath();x.moveTo(mx-12,my-12);x.lineTo(mx+12,my+12);x.moveTo(mx+12,my-12);x.lineTo(mx-12,my+12);x.stroke()})}},
+ {say:"Use only the red part, as if the train came straight at the car at "+f1(c)+" m/s: 289 × 343/(343 − "+f1(c)+") = "+f1(f,0)+" Hz.",
+  draw:function(x,p){fade(x,p,function(){tag(x,"car hears "+f1(f,0)+" Hz",CX+120,CY,BLUE)})}}],
+ tryQ:"Same train and horn, blown 20 m west of the crossing, but now the car is 34.6 m south, so the line of sight makes 60° with the track. What does the car hear?",
+ tryOpts:["314.2 Hz","326.0 Hz","335.6 Hz"],tryAns:0,
+ tryWhy:"Along the line: 55 × cos 60° = 27.5 m/s. 289 × 343/(343 − 27.5) = 314.2 Hz.",
+ tryHint:"The angle with the track is now 60°, so the useful part is 55 × cos 60°."});
+})();
+
+var oldST=window.__selfTest;
+window.__selfTest=function(){var s=oldST();var add=Object.keys(TUT).map(function(k){return "tut-"+k+":"+(TUT[k].run()?"ok":"FAIL")});return s+(s?" ":"")+add.join(" ")};
+})();
+</script>
+</body>
+</html>
